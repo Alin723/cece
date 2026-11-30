@@ -423,11 +423,11 @@
     <div id="authPage">
       <div class="auth-icon">🔐</div>
       <h1>搞钱天赋测试</h1>
-      <div class="subhead" style="margin-bottom: 1rem;">请先输入您的专属激活码</div>
-      <p style="color: #8f877c; font-size: 0.9rem; margin-bottom: 1rem;">（购买后由系统自动发货，一码仅限一机使用）</p>
+      <div class="subhead" style="margin-bottom: 1rem;">请输入您的专属激活码</div>
+      <p style="color: #8f877c; font-size: 0.9rem; margin-bottom: 1rem;">（请填写小红书订单号后 4-6 位数字）</p>
       
       <div class="auth-input-group">
-        <input type="text" id="cardCodeInput" placeholder="请输入激活码" autocomplete="off">
+        <input type="text" id="cardCodeInput" placeholder="输入订单号后几位" autocomplete="off">
         <div class="error-msg" id="authError"></div>
         <button type="button" class="btn btn-primary" id="authBtn">开始测试</button>
       </div>
@@ -468,15 +468,9 @@
 
   <script>
     /* =======================================================
-       卡密验证逻辑
+       动态订单号验证逻辑 (无需配置卡密池)
        ======================================================= */
     
-    // 在这里配置你的合法卡密池（已为你替换为中文卡密）
-    const validCodes = [
-      "搞钱001", "搞钱002", "搞钱003", "搞钱004", "搞钱005",
-      "搞钱006", "搞钱007", "搞钱008", "搞钱009", "搞钱010"
-    ];
-
     // 获取页面元素
     const authPage = document.getElementById('authPage');
     const quizPage = document.getElementById('quizPage');
@@ -487,8 +481,7 @@
     // 检查本地是否已经验证过
     window.onload = function() {
       const savedCode = localStorage.getItem('gq_test_code');
-      // 因为现在卡密是中文，所以这里去掉了原先的 toUpperCase() 转换
-      if (savedCode && validCodes.includes(savedCode)) {
+      if (savedCode) {
         // 已登录，直接进入问卷
         authPage.classList.add('hidden');
         quizPage.classList.remove('hidden');
@@ -497,25 +490,19 @@
 
     // 点击验证按钮
     authBtn.addEventListener('click', function() {
-      // 去除首尾空格（用户复制时可能会带上空格）
       const inputCode = cardCodeInput.value.trim();
       
-      if (!inputCode) {
-        authError.textContent = "请输入激活码！";
+      // 1. 格式校验：必须是 4 到 6 位的纯数字
+      if (!/^\d{4,6}$/.test(inputCode)) {
+        authError.textContent = "请输入 4-6 位纯数字的订单号！";
         return;
       }
 
-      // 1. 检查卡密是否在我们的池子里
-      if (!validCodes.includes(inputCode)) {
-        authError.textContent = "激活码无效，请检查后重新输入。";
-        return;
-      }
-
-      // 2. 检查该卡密是否已经被这台设备使用过
+      // 2. 检查该订单号是否已经被这台设备使用过
       const usedCodes = JSON.parse(localStorage.getItem('gq_used_codes') || '[]');
       
       if (usedCodes.includes(inputCode)) {
-        authError.textContent = "该激活码已被使用过，无法再次激活！";
+        authError.textContent = "该激活码已被使用过，请勿分享给他人哦！";
         return;
       }
 
@@ -786,76 +773,4 @@
               <span>${extra.title}</span>
               <span class="extra-badge">附加天赋</span>
             </h3>
-            <div class="result-sub" style="font-size: 1rem; margin-bottom: 1rem;">${extra.subtitle}</div>
-            <div class="result-content" style="font-size: 0.98rem;">
-              ${extra.content.map(p => `<p>${p}</p>`).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      if (hasLeverage) {
-        const extra = extraResults.leverage;
-        resultHTML += `
-          <div class="extra-result">
-            <h3>
-              <span>${extra.emoji}</span>
-              <span>${extra.title}</span>
-              <span class="extra-badge">附加天赋</span>
-            </h3>
-            <div class="result-sub" style="font-size: 1rem; margin-bottom: 1rem;">${extra.subtitle}</div>
-            <div class="result-content" style="font-size: 0.98rem;">
-              ${extra.content.map(p => `<p>${p}</p>`).join('')}
-            </div>
-          </div>
-        `;
-      }
-
-      const summaryHTML = `
-        <div class="score-pill">A 精算型 <strong>${counts.A}</strong></div>
-        <div class="score-pill">B 资源型 <strong>${counts.B}</strong></div>
-        <div class="score-pill">C 深耕型 <strong>${counts.C}</strong></div>
-        <div class="score-pill">D 创意型 <strong>${counts.D}</strong></div>
-      `;
-
-      return { resultHTML, summaryHTML };
-    }
-
-    function showResult() {
-      if (answers.some(a => a === null)) {
-        alert('请先完成所有题目再查看结果哦～');
-        return;
-      }
-
-      const { resultHTML, summaryHTML } = calculateResult();
-
-      scoreSummary.innerHTML = summaryHTML;
-      resultContainer.innerHTML = resultHTML;
-
-      quizPage.style.display = 'none';
-      resultPage.classList.add('active');
-      resultPage.style.display = 'block';
-
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function backToQuiz() {
-      resultPage.classList.remove('active');
-      resultPage.style.display = 'none';
-      quizPage.style.display = 'block';
-    }
-
-    function init() {
-      renderQuestions();
-      updateSubmitState();
-
-      submitBtn.addEventListener('click', showResult);
-      resetBtn.addEventListener('click', resetAll);
-      backToQuizBtn.addEventListener('click', backToQuiz);
-      quizForm.addEventListener('submit', e => e.preventDefault());
-    }
-
-    init();
-  </script>
-</body>
-</html>
+            <div class="result-sub" style="font-size: 1rem; margin-bottom: 1rem;">${extra.sub
