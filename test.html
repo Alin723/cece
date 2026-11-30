@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>你的搞钱天赋是什么？</title>
   <style>
+    /* ================= 基础样式 ================= */
     * {
       margin: 0;
       padding: 0;
@@ -68,6 +69,57 @@
       color: #a57c3a;
     }
 
+    /* ================= 卡密验证页样式 ================= */
+    #authPage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 0;
+      text-align: center;
+    }
+    
+    .auth-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+
+    .auth-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      width: 100%;
+      max-width: 320px;
+      margin-top: 1.5rem;
+    }
+
+    #cardCodeInput {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      font-size: 1.2rem;
+      text-align: center;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border: 2px solid #d9d2c5;
+      border-radius: 16px;
+      outline: none;
+      transition: all 0.2s;
+      background: #ffffffcc;
+    }
+
+    #cardCodeInput:focus {
+      border-color: #a57c3a;
+      box-shadow: 0 0 0 4px rgba(165, 124, 58, 0.15);
+    }
+
+    .error-msg {
+      color: #d9534f;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+      min-height: 1.2rem;
+    }
+
+    /* ================= 问卷页样式 ================= */
     .question-list {
       display: flex;
       flex-direction: column;
@@ -219,7 +271,7 @@
       box-shadow: none;
     }
 
-    /* 结果区域 */
+    /* ================= 结果页样式 ================= */
     .result-section {
       display: none;
       margin-top: 2rem;
@@ -280,14 +332,6 @@
 
     .result-content strong {
       color: #2d2418;
-    }
-
-    .result-content .highlight-box {
-      background: #faf6ef;
-      padding: 1rem 1.5rem;
-      border-radius: 20px;
-      margin: 1.2rem 0;
-      border: 1px solid #ece2d3;
     }
 
     .extra-result {
@@ -361,39 +405,37 @@
       display: none !important;
     }
 
-    /* 移动端优化 */
+    /* ================= 移动端优化 ================= */
     @media (max-width: 600px) {
-      body {
-        padding: 1rem 0.5rem 3rem;
-      }
-      .container {
-        padding: 1.5rem 1rem;
-        border-radius: 32px;
-      }
-      h1 {
-        font-size: 1.8rem;
-      }
-      .option {
-        padding: 0.7rem 1rem;
-      }
-      .btn {
-        padding: 0.8rem 1.8rem;
-        font-size: 1rem;
-        width: 100%;
-      }
-      .actions {
-        flex-direction: column;
-      }
-      .result-type {
-        font-size: 1.4rem;
-      }
+      body { padding: 1rem 0.5rem 3rem; }
+      .container { padding: 1.5rem 1rem; border-radius: 32px; }
+      h1 { font-size: 1.8rem; }
+      .option { padding: 0.7rem 1rem; }
+      .btn { padding: 0.8rem 1.8rem; font-size: 1rem; width: 100%; }
+      .actions { flex-direction: column; }
+      .result-type { font-size: 1.4rem; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- 测试页 -->
-    <div id="quizPage">
+    
+    <!-- 1. 卡密验证页 (初始显示) -->
+    <div id="authPage">
+      <div class="auth-icon">🔐</div>
+      <h1>搞钱天赋测试</h1>
+      <div class="subhead" style="margin-bottom: 1rem;">请先输入您的专属激活码</div>
+      <p style="color: #8f877c; font-size: 0.9rem; margin-bottom: 1rem;">（购买后由系统自动发货，一码仅限一机使用）</p>
+      
+      <div class="auth-input-group">
+        <input type="text" id="cardCodeInput" placeholder="请输入激活码" autocomplete="off">
+        <div class="error-msg" id="authError"></div>
+        <button type="button" class="btn btn-primary" id="authBtn">开始测试</button>
+      </div>
+    </div>
+
+    <!-- 2. 测试页 (初始隐藏) -->
+    <div id="quizPage" class="hidden">
       <h1>你的搞钱天赋是什么？</h1>
       <div class="subhead">20道题 · 6种结果 · 找到你的财富密码</div>
 
@@ -412,7 +454,7 @@
       </form>
     </div>
 
-    <!-- 结果页 -->
+    <!-- 3. 结果页 (初始隐藏) -->
     <div id="resultPage" class="result-section">
       <div class="score-summary" id="scoreSummary"></div>
       <div id="resultContainer"></div>
@@ -426,6 +468,82 @@
   </div>
 
   <script>
+    /* =======================================================
+       卡密验证逻辑
+       ======================================================= */
+    
+    // 在这里配置你的合法卡密池（你可以自己增删改，建议字母+数字组合）
+    const validCodes = [
+      "GQ888", "GQ666", "VIP001", "VIP002", "VIP003",
+      "TEST01", "TEST02", "TEST03", "TEST04", "TEST05",
+      "A10001", "A10002", "A10003", "A10004", "A10005",
+      "B20001", "B20002", "B20003", "B20004", "B20005"
+    ];
+
+    // 获取页面元素
+    const authPage = document.getElementById('authPage');
+    const quizPage = document.getElementById('quizPage');
+    const cardCodeInput = document.getElementById('cardCodeInput');
+    const authBtn = document.getElementById('authBtn');
+    const authError = document.getElementById('authError');
+
+    // 检查本地是否已经验证过
+    window.onload = function() {
+      const savedCode = localStorage.getItem('gq_test_code');
+      if (savedCode && validCodes.includes(savedCode)) {
+        // 已登录，直接进入问卷
+        authPage.classList.add('hidden');
+        quizPage.classList.remove('hidden');
+      }
+    };
+
+    // 点击验证按钮
+    authBtn.addEventListener('click', function() {
+      const inputCode = cardCodeInput.value.trim().toUpperCase();
+      
+      if (!inputCode) {
+        authError.textContent = "请输入激活码！";
+        return;
+      }
+
+      // 1. 检查卡密是否在我们的池子里
+      if (!validCodes.includes(inputCode)) {
+        authError.textContent = "激活码无效，请检查后重新输入。";
+        return;
+      }
+
+      // 2. 检查该卡密是否已经被这台设备使用过（防止同一浏览器二次使用，或者别人分享的码被用掉）
+      // 注意：由于是纯前端，无法100%防止别人换台手机用同一个码，但足以拦截90%的普通用户分享
+      const usedCodes = JSON.parse(localStorage.getItem('gq_used_codes') || '[]');
+      
+      if (usedCodes.includes(inputCode)) {
+        authError.textContent = "该激活码已被使用过，无法再次激活！";
+        return;
+      }
+
+      // 3. 验证成功，记录状态
+      localStorage.setItem('gq_test_code', inputCode);
+      usedCodes.push(inputCode);
+      localStorage.setItem('gq_used_codes', JSON.stringify(usedCodes));
+
+      // 4. 切换页面
+      authError.textContent = "";
+      authPage.classList.add('hidden');
+      quizPage.classList.remove('hidden');
+    });
+
+    // 允许按回车键验证
+    cardCodeInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        authBtn.click();
+      }
+    });
+
+
+    /* =======================================================
+       测试逻辑 (和你原来的一样，勿动)
+       ======================================================= */
+    
     // ---------- 题库 ----------
     const questions = [
       { id: 1, text: "朋友聚会时聊到一个新兴行业，你的第一反应是：", options: ["这个行业现在入场还来得及吗？成本多少？", "我认识谁在这个领域，能不能搭上线", "这个模式跑得通吗？逻辑上有没有漏洞", "太有意思了，我想先研究透再说"] },
@@ -498,7 +616,6 @@
       }
     };
 
-    // 附加结果
     const extraResults = {
       intuition: {
         title: "直觉型搞钱天赋",
@@ -524,20 +641,16 @@
       }
     };
 
-    // 检查附加结果的条件：第6,10,16题是否全选D
     function checkIntuition(answers) {
-      const indices = [5, 9, 15]; // 第6,10,16题（0索引）
+      const indices = [5, 9, 15];
       return indices.every(i => answers[i] === 'D');
     }
 
-    // 检查杠杆条件：第5,8,13题是否全选B
     function checkLeverage(answers) {
-      const indices = [4, 7, 12]; // 第5,8,13题（0索引）
+      const indices = [4, 7, 12];
       return indices.every(i => answers[i] === 'B');
     }
 
-    // ---------- DOM 元素 ----------
-    const quizPage = document.getElementById('quizPage');
     const resultPage = document.getElementById('resultPage');
     const questionList = document.getElementById('questionList');
     const quizForm = document.getElementById('quizForm');
@@ -547,10 +660,8 @@
     const scoreSummary = document.getElementById('scoreSummary');
     const resultContainer = document.getElementById('resultContainer');
 
-    // 存储用户选择
     let answers = new Array(questions.length).fill(null);
 
-    // ---------- 渲染题目 ----------
     function renderQuestions() {
       let html = '';
       questions.forEach((q, idx) => {
@@ -579,10 +690,8 @@
       });
       questionList.innerHTML = html;
 
-      // 绑定点击事件
       document.querySelectorAll('.option').forEach(optEl => {
         optEl.addEventListener('click', function(e) {
-          // 如果点击的是label或radio，也触发
           const qIdx = parseInt(this.dataset.qidx);
           const letter = this.dataset.letter;
           selectOption(qIdx, letter);
@@ -590,57 +699,40 @@
       });
     }
 
-    // 选中某个选项
     function selectOption(qIdx, letter) {
       answers[qIdx] = letter;
-
-      // 更新UI
       const parent = document.querySelector(`.option[data-qidx="${qIdx}"]`).closest('.options');
       parent.querySelectorAll('.option').forEach(opt => {
         const l = opt.dataset.letter;
         opt.classList.toggle('selected', l === letter);
       });
-
-      // 同步radio选中状态
       const radio = document.querySelector(`input[name="q${qIdx}"][value="${letter}"]`);
       if (radio) radio.checked = true;
-
-      // 检查是否所有题都已回答
       updateSubmitState();
     }
 
-    // 更新提交按钮状态
     function updateSubmitState() {
       const allAnswered = answers.every(a => a !== null);
       submitBtn.disabled = !allAnswered;
     }
 
-    // 重置所有答案
     function resetAll() {
       answers = new Array(questions.length).fill(null);
       renderQuestions();
       updateSubmitState();
-
-      // 切回测试页
       quizPage.style.display = 'block';
       resultPage.classList.remove('active');
       resultPage.style.display = 'none';
-
-      // 清空结果
       resultContainer.innerHTML = '';
       scoreSummary.innerHTML = '';
     }
 
-    // ---------- 计算结果 ----------
     function calculateResult() {
-      // 统计ABCD数量
       const counts = { A: 0, B: 0, C: 0, D: 0 };
       answers.forEach(a => { if (a) counts[a]++; });
 
-      // 找出最多的
       let maxLetter = 'A';
       let maxCount = -1;
-      // 如果有并列，优先选择字母顺序靠前的，但这里我们希望如果并列则显示复合信息
       const letters = ['A', 'B', 'C', 'D'];
       letters.forEach(l => {
         if (counts[l] > maxCount) {
@@ -649,14 +741,10 @@
         }
       });
 
-      // 检查是否并列
       const tied = letters.filter(l => counts[l] === maxCount);
       const isTied = tied.length > 1;
 
-      // 构建结果HTML
       let resultHTML = '';
-
-      // 主导结果
       const main = mainResults[maxLetter];
       resultHTML += `
         <div class="result-card">
@@ -672,7 +760,6 @@
         </div>
       `;
 
-      // 如果有并列，补充说明复合型
       if (isTied) {
         const tiedNames = tied.map(l => `${mainResults[l].emoji} ${mainResults[l].title}`).join(' 与 ');
         resultHTML += `
@@ -689,7 +776,6 @@
         `;
       }
 
-      // 检查附加结果条件
       const hasIntuition = checkIntuition(answers);
       const hasLeverage = checkLeverage(answers);
 
@@ -727,7 +813,6 @@
         `;
       }
 
-      // 得分摘要
       const summaryHTML = `
         <div class="score-pill">A 精算型 <strong>${counts.A}</strong></div>
         <div class="score-pill">B 资源型 <strong>${counts.B}</strong></div>
@@ -738,9 +823,7 @@
       return { resultHTML, summaryHTML };
     }
 
-    // ---------- 显示结果 ----------
     function showResult() {
-      // 检查是否全部回答
       if (answers.some(a => a === null)) {
         alert('请先完成所有题目再查看结果哦～');
         return;
@@ -751,23 +834,19 @@
       scoreSummary.innerHTML = summaryHTML;
       resultContainer.innerHTML = resultHTML;
 
-      // 切换页面
       quizPage.style.display = 'none';
       resultPage.classList.add('active');
       resultPage.style.display = 'block';
 
-      // 滚动到顶部
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ---------- 返回修改 ----------
     function backToQuiz() {
       resultPage.classList.remove('active');
       resultPage.style.display = 'none';
       quizPage.style.display = 'block';
     }
 
-    // ---------- 初始化 ----------
     function init() {
       renderQuestions();
       updateSubmitState();
@@ -775,8 +854,6 @@
       submitBtn.addEventListener('click', showResult);
       resetBtn.addEventListener('click', resetAll);
       backToQuizBtn.addEventListener('click', backToQuiz);
-
-      // 防止表单提交刷新页面
       quizForm.addEventListener('submit', e => e.preventDefault());
     }
 
