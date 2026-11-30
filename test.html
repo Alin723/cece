@@ -99,7 +99,6 @@
       font-size: 1.2rem;
       text-align: center;
       letter-spacing: 2px;
-      text-transform: uppercase;
       border: 2px solid #d9d2c5;
       border-radius: 16px;
       outline: none;
@@ -472,12 +471,10 @@
        卡密验证逻辑
        ======================================================= */
     
-    // 在这里配置你的合法卡密池（你可以自己增删改，建议字母+数字组合）
+    // 在这里配置你的合法卡密池（已为你替换为中文卡密）
     const validCodes = [
-      "GQ888", "GQ666", "VIP001", "VIP002", "VIP003",
-      "TEST01", "TEST02", "TEST03", "TEST04", "TEST05",
-      "A10001", "A10002", "A10003", "A10004", "A10005",
-      "B20001", "B20002", "B20003", "B20004", "B20005"
+      "搞钱001", "搞钱002", "搞钱003", "搞钱004", "搞钱005",
+      "搞钱006", "搞钱007", "搞钱008", "搞钱009", "搞钱010"
     ];
 
     // 获取页面元素
@@ -490,6 +487,7 @@
     // 检查本地是否已经验证过
     window.onload = function() {
       const savedCode = localStorage.getItem('gq_test_code');
+      // 因为现在卡密是中文，所以这里去掉了原先的 toUpperCase() 转换
       if (savedCode && validCodes.includes(savedCode)) {
         // 已登录，直接进入问卷
         authPage.classList.add('hidden');
@@ -499,7 +497,8 @@
 
     // 点击验证按钮
     authBtn.addEventListener('click', function() {
-      const inputCode = cardCodeInput.value.trim().toUpperCase();
+      // 去除首尾空格（用户复制时可能会带上空格）
+      const inputCode = cardCodeInput.value.trim();
       
       if (!inputCode) {
         authError.textContent = "请输入激活码！";
@@ -512,8 +511,7 @@
         return;
       }
 
-      // 2. 检查该卡密是否已经被这台设备使用过（防止同一浏览器二次使用，或者别人分享的码被用掉）
-      // 注意：由于是纯前端，无法100%防止别人换台手机用同一个码，但足以拦截90%的普通用户分享
+      // 2. 检查该卡密是否已经被这台设备使用过
       const usedCodes = JSON.parse(localStorage.getItem('gq_used_codes') || '[]');
       
       if (usedCodes.includes(inputCode)) {
@@ -541,7 +539,7 @@
 
 
     /* =======================================================
-       测试逻辑 (和你原来的一样，勿动)
+       测试逻辑 (无需修改)
        ======================================================= */
     
     // ---------- 题库 ----------
