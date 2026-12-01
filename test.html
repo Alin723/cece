@@ -773,4 +773,59 @@
               <span>${extra.title}</span>
               <span class="extra-badge">附加天赋</span>
             </h3>
-            <div class="result-sub" style="font-size: 1rem; margin-bottom: 1rem;">${extra.sub
+            <div class="result-sub" style="font-size: 1rem; margin-bottom: 1rem;">${extra.subtitle}</div>
+            <div class="result-content">
+              ${extra.content.map(p => `<p>${p}</p>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (hasLeverage) {
+        const extra = extraResults.leverage;
+        resultHTML += `
+          <div class="extra-result">
+            <h3>
+              <span>${extra.emoji}</span>
+              <span>${extra.title}</span>
+              <span class="extra-badge">附加天赋</span>
+            </h3>
+            <div class="result-sub" style="font-size: 1rem; margin-bottom: 1rem;">${extra.subtitle}</div>
+            <div class="result-content">
+              ${extra.content.map(p => `<p>${p}</p>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      scoreSummary.innerHTML = `
+        <span class="score-pill">A 精算 <strong>${counts.A}</strong></span>
+        <span class="score-pill">B 资源 <strong>${counts.B}</strong></span>
+        <span class="score-pill">C 深耕 <strong>${counts.C}</strong></span>
+        <span class="score-pill">D 创意 <strong>${counts.D}</strong></span>
+      `;
+      resultContainer.innerHTML = resultHTML;
+      quizPage.classList.add('hidden');
+      resultPage.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    submitBtn.addEventListener('click', function() {
+      if (!submitBtn.disabled) calculateResult();
+    });
+
+    resetBtn.addEventListener('click', resetAll);
+
+    backToQuizBtn.addEventListener('click', function() {
+      resultPage.classList.remove('active');
+      resultPage.style.display = 'none';
+      quizPage.classList.remove('hidden');
+      quizPage.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    renderQuestions();
+    updateSubmitState();
+  </script>
+</body>
+</html>
