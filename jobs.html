@@ -1,0 +1,2015 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>招聘公告汇总表</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(145deg, #f7f4ee 0%, #ebe7df 100%);
+      color: #2d2a25;
+      min-height: 100vh;
+      padding: 1.5rem 1rem 4rem;
+    }
+    .app { max-width: 1400px; margin: 0 auto; }
+
+    header {
+      background: rgba(255,255,255,.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.75);
+      border-radius: 28px;
+      padding: 1.6rem 2rem;
+      box-shadow: 0 18px 40px -22px rgba(0,0,0,.28);
+      margin-bottom: 1.2rem;
+    }
+    h1 { font-size: 1.8rem; letter-spacing: -.02em; margin-bottom: .35rem; }
+    .subtitle { color: #6d675f; font-size: .92rem; line-height: 1.6; }
+    .subtitle b { color: #a57c3a; }
+
+    .panel {
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(255,255,255,.75);
+      border-radius: 24px;
+      padding: 1.2rem 1.4rem;
+      box-shadow: 0 12px 30px -20px rgba(0,0,0,.25);
+      margin-bottom: 1rem;
+    }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+    .toolbar .spacer { flex: 1; }
+
+    button, .btn {
+      font: inherit; cursor: pointer; border: none; border-radius: 12px;
+      padding: .6rem 1.1rem; font-size: .9rem; font-weight: 600;
+      transition: all .15s ease;
+    }
+    .btn-primary { background: #2d2a25; color: #fff; }
+    .btn-primary:hover { background: #171410; transform: translateY(-1px); }
+    .btn-ghost { background: transparent; color: #5e5a55; border: 1.5px solid #d9d2c5; }
+    .btn-ghost:hover { background: #f1ede6; border-color: #b8ab98; }
+    .btn-danger { background: #fff0ef; color: #b3403b; border: 1.5px solid #f0c9c6; }
+    .btn-danger:hover { background: #ffe2e0; }
+    .btn-sm { padding: .3rem .65rem; font-size: .8rem; border-radius: 9px; }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: .8rem;
+      align-items: end;
+    }
+    .field { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+    .field label { font-size: .78rem; color: #7a736a; font-weight: 600; }
+    input[type=text], input[type=date], input[type=url], select, textarea {
+      width: 100%; font: inherit; font-size: .9rem; color: #2d2a25;
+      padding: .58rem .75rem; border: 1.5px solid #ddd5c8; border-radius: 11px;
+      background: #fff; outline: none; transition: all .15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #a57c3a; box-shadow: 0 0 0 3px rgba(165,124,58,.14);
+    }
+    textarea { resize: vertical; min-height: 68px; line-height: 1.5; }
+
+    .stats { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem; font-size: .82rem; }
+    .stat-pill { background: #f1ede6; border: 1px solid #e0d8ca; border-radius: 30px; padding: .3rem .85rem; color: #5e5a55; }
+    .stat-pill b { color: #a57c3a; margin-left: .25rem; }
+    .stat-pill.alert { background: #fff3e8; border-color: #f0d4ae; color: #9a6a2c; }
+
+    .table-wrap { overflow-x: auto; background: #fff; border: 1px solid #eae3d8; border-radius: 20px; box-shadow: 0 12px 30px -20px rgba(0,0,0,.2); }
+    table { width: 100%; border-collapse: collapse; min-width: 1120px; font-size: .88rem; }
+    th, td { padding: .8rem .85rem; text-align: left; border-bottom: 1px solid #f0ebe3; vertical-align: top; }
+    th { background: #f6f2eb; color: #6b6459; font-size: .78rem; font-weight: 700; white-space: nowrap; position: sticky; top: 0; z-index: 1; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #fdfbf7; }
+    .title-cell { min-width: 230px; max-width: 330px; }
+    .title-cell a { color: #2d2a25; font-weight: 600; text-decoration: none; border-bottom: 1px dashed #c2ab86; }
+    .title-cell a:hover { color: #a57c3a; }
+    .title-cell .no-link { font-weight: 600; }
+    .unit { color: #6b6459; font-size: .8rem; margin-top: .2rem; }
+    .nowrap { white-space: nowrap; }
+    .muted { color: #9a948a; }
+
+    .tag { display: inline-block; background: #f2efe8; border: 1px solid #e2dbd0; border-radius: 20px; padding: .12rem .5rem; font-size: .75rem; color: #6b6459; margin: 0 .2rem .2rem 0; }
+    .status { display: inline-block; border-radius: 20px; padding: .2rem .6rem; font-size: .76rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .status-待核对 { background: #fff4e3; color: #a4712b; border: 1px solid #f0d7ae; }
+    .status-已核对 { background: #eaf3ff; color: #3f6ca8; border: 1px solid #c9dcf3; }
+    .status-已报名 { background: #e9f6ec; color: #3d7d4c; border: 1px solid #c6e4cd; }
+    .status-已放弃 { background: #f1efec; color: #8b857c; border: 1px solid #ded8cf; }
+    .due-ok { color: #5e5a55; }
+    .due-soon { color: #c0463f; font-weight: 700; }
+    .due-past { color: #a8a29a; text-decoration: line-through; }
+
+    .empty { padding: 3rem 1rem; text-align: center; color: #8f877c; }
+    .empty div { font-size: 2.2rem; margin-bottom: .6rem; }
+
+    .modal-mask {
+      position: fixed; inset: 0; background: rgba(30,26,20,.45);
+      display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50;
+      backdrop-filter: blur(3px);
+    }
+    .modal-mask.show { display: flex; }
+    .modal {
+      background: #fffdfa; border-radius: 24px; width: min(680px, 100%);
+      max-height: 92vh; overflow-y: auto; padding: 1.6rem 1.8rem 1.8rem;
+      box-shadow: 0 30px 70px -20px rgba(0,0,0,.4);
+    }
+    .modal h2 { font-size: 1.3rem; margin-bottom: 1rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .9rem; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .required::after { content: ' *'; color: #c0463f; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1.3rem; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 2rem; transform: translateX(-50%) translateY(20px);
+      background: #2d2a25; color: #fff; padding: .7rem 1.2rem; border-radius: 30px;
+      font-size: .88rem; opacity: 0; pointer-events: none; transition: all .25s; z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ================= 参考样式：分类卡片 / 快捷筛选 / 彩色标签 ================= */
+    .cat-bar { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: .9rem; }
+    .cat-card {
+      flex: 1 1 130px; min-width: 120px; text-align: left; cursor: pointer;
+      background: #fff; border: 1.5px solid #eae3d8; border-radius: 18px;
+      padding: .7rem .9rem; transition: all .15s ease;
+    }
+    .cat-card:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -12px rgba(0,0,0,.25); }
+    .cat-card.active { border-color: #a57c3a; background: #faf3e8; box-shadow: 0 0 0 3px rgba(165,124,58,.12); }
+    .cat-card .num { font-size: 1.3rem; font-weight: 700; line-height: 1.1; }
+    .cat-card .label { font-size: .78rem; color: #7a736a; margin-top: .15rem; }
+    .cat-card.civil .num { color: #3f6ca8; }
+    .cat-card.teacher .num { color: #b5476e; }
+    .cat-card.college .num { color: #6f52a8; }
+    .cat-card.medical .num { color: #3d7d4c; }
+    .cat-card.soe .num { color: #b3652c; }
+    .cat-card.talent .num { color: #2e8579; }
+    .cat-card.basic .num { color: #9a6a20; }
+    .cat-card.public .num { color: #4a6f8a; }
+
+    .quick-filters { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-bottom: .9rem; }
+    .quick-btn {
+      font: inherit; font-size: .8rem; cursor: pointer; padding: .35rem .85rem;
+      border-radius: 20px; border: 1.5px solid #ddd5c8; background: #fff;
+      color: #5e5a55; font-weight: 600; transition: all .15s;
+    }
+    .quick-btn:hover { border-color: #b8ab98; background: #f6f2eb; }
+    .quick-btn.active { background: #1f6fbf; border-color: #1f6fbf; color: #fff; }
+    .quick-btn.warn.active { background: #c0463f; border-color: #c0463f; }
+
+    .pill { display: inline-block; border-radius: 20px; padding: .16rem .6rem; font-size: .75rem; font-weight: 600; white-space: nowrap; }
+    .pill-pink { background: #ffe9f0; color: #b5476e; }
+    .pill-yellow { background: #fff3d6; color: #9a6a20; }
+    .pill-green { background: #e6f6ea; color: #3d7d4c; }
+    .pill-blue { background: #e7f0ff; color: #3f6ca8; }
+    .pill-purple { background: #f0e9ff; color: #6f52a8; }
+    .pill-orange { background: #fff0e3; color: #b3652c; }
+    .pill-teal { background: #e4f5f2; color: #2e8579; }
+    .pill-gray { background: #f0eeea; color: #6b6459; }
+
+    @media (max-width: 600px) {
+      body { padding: 1rem .6rem 3rem; }
+      header { padding: 1.2rem; border-radius: 20px; }
+      h1 { font-size: 1.45rem; }
+      .panel { padding: 1rem; }
+      .form-grid { grid-template-columns: 1fr; }
+      .toolbar .btn { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>招聘公告汇总表</h1>
+      <div class="subtitle">
+        集中展示联网检索到的<b>政府官网</b>招聘公告，按 <b>类别 / 地区 / 学历 / 截止 / 编制</b> 快速筛选；
+        点标题直接回原公告核对具体要求和报名方式。
+      </div>
+    </header>
+
+    <section class="panel" style="padding:.9rem 1rem;">
+      <div class="cat-bar" id="categoryBar"></div>
+      <div class="quick-filters" id="quickBar">
+        <button class="quick-btn" data-quick="普通">普通</button>
+        <button class="quick-btn" data-quick="正式编">正式编</button>
+        <button class="quick-btn" data-quick="人才引进">人才引进</button>
+        <button class="quick-btn" data-quick="即将截止">即将截止</button>
+        <button class="quick-btn warn" data-quick="隐藏已截止">隐藏已截止</button>
+        <button class="quick-btn" data-quick="清空筛选">清空筛选</button>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-ghost" id="exportBtn">导出当前列表</button>
+        <span class="spacer"></span>
+        <span style="font-size:.82rem;color:#8f877c;">数据更新于 <b id="updatedAt"></b> · 来源政府官网公开公告，报名前回原公告核对</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="filters">
+        <div class="field">
+          <label for="fKeyword">关键词（标题/单位/岗位/备注）</label>
+          <input type="text" id="fKeyword" placeholder="如：事业单位、财务">
+        </div>
+        <div class="field">
+          <label for="fRegion">地区</label>
+          <select id="fRegion"><option value="">全部地区</option></select>
+        </div>
+        <div class="field">
+          <label for="fEducation">学历</label>
+          <select id="fEducation"><option value="">全部学历</option></select>
+        </div>
+        <div class="field">
+          <label for="fStatus">状态</label>
+          <select id="fStatus"><option value="">全部状态</option></select>
+        </div>
+        <div class="field">
+          <label for="fTag">标签</label>
+          <select id="fTag"><option value="">全部标签</option></select>
+        </div>
+        <div class="field">
+          <label for="fDue">截止时间</label>
+          <select id="fDue">
+            <option value="">不限</option>
+            <option value="7">7天内截止</option>
+            <option value="30">30天内截止</option>
+            <option value="past">已截止</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fSort">排序</label>
+          <select id="fSort">
+            <option value="dueAsc">截止时间：近 → 远</option>
+            <option value="dueDesc">截止时间：远 → 近</option>
+            <option value="newest">最近添加</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button class="btn btn-ghost" id="resetFilterBtn">重置筛选</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>招聘类别</th>
+            <th>招聘公告标题</th>
+            <th>人数</th>
+            <th>报名截止</th>
+            <th>省份</th>
+            <th>工作地点</th>
+            <th>学历参考</th>
+            <th>编制性质</th>
+            <th>状态</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ================= 基础数据 ================= */
+    const STORAGE_KEY = 'recruit_jobs_v13';
+    const STATE_KEY = 'recruit_user_state_v1';
+    const DATA_UPDATED_AT = '2026-12-03';
+    const STATUS_OPTIONS = ['待核对', '已核对', '已报名', '已放弃'];
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function seedJobs() {
+      const base = Date.now();
+      const raw = [
+        {
+          unit: '益阳市赫山区人社局',
+          title: '益阳市赫山区2026年公开招聘事业单位工作人员公告',
+          url: 'https://www.yiyang.gov.cn/rsj/4530/4532/12229/content_2213959.html',
+          position: '卫健系统 / 区直事业单位岗位',
+          region: '湖南益阳',
+          education: '按岗位要求（证书须2026-12-1前取得）',
+          count: '77',
+          deadline: '2026-12-11',
+          tags: '事业单位,编制,卫健',
+          status: '待核对',
+          note: '报名12月7日9:00—12月11日17:00；网上报名 yiyang.xxwb.zfoline.net；卫健48人+区直29人'
+        },
+        {
+          unit: '惠州市委组织部 / 市人社局',
+          title: '惠州市市直事业单位2026年公开招聘急需紧缺人才公告',
+          url: 'https://www.huizhou.gov.cn/zwgk/rsxx/sydwzp/content/post_5905883.html',
+          position: '急需紧缺人才（详见岗位信息表）',
+          region: '广东惠州',
+          education: '普通高校毕业生（含2027届）',
+          count: '45',
+          deadline: '2026-12-11',
+          tags: '事业单位,急需紧缺,校招',
+          status: '待核对',
+          note: '报名12月7日9:00—12月11日16:00；报名系统 bm.gd-pa.cn/dzsys/hzrsj'
+        },
+        {
+          unit: '山东省卫生科技与人才发展中心',
+          title: '山东省卫生科技与人才发展中心2026年度公开招聘人员公告',
+          url: 'https://hrss.shandong.gov.cn/articles/ch00232/202612/9a5f2539-7f54-473d-91d5-1584988f79ba.shtml',
+          position: '专业技术初级岗位',
+          region: '山东',
+          education: '国家承认学历学位（详见附件1）',
+          count: '2',
+          deadline: '2026-12-09',
+          tags: '事业单位,卫生',
+          status: '待核对',
+          note: '报名12月3日9:00—12月9日16:00；考务平台 www.sdygzx.cn；需学历学位证、身份证、报名登记表'
+        },
+        {
+          unit: '中国铁路成都局集团有限公司',
+          title: '中国铁路成都局集团有限公司2027年度招聘公告',
+          url: 'https://24365.cq.smartedu.cn/campus/view/id/740780/mark',
+          position: '铁路相关岗位（详见岗位信息表）',
+          region: '四川成都',
+          education: '本科及以上（2027届，含未就业2026届）',
+          count: '1069',
+          deadline: '2026-12-16',
+          tags: '央企,校招,铁路',
+          status: '待核对',
+          note: '报名11月17日—12月16日；中国铁路成都局人才交流网 cd-rail.com/Talent/login；每人限报1岗'
+        },
+        {
+          unit: '国家电投集团数字科技有限公司',
+          title: '人工智能运营工程师（研发中心-直管）',
+          url: 'https://www.iguopin.com/job/detail?active=jobfair&active_id=206226641301537715&id=219186837808218785',
+          position: '人工智能运营工程师（社招）',
+          region: '北京昌平',
+          education: '硕士',
+          count: '1',
+          deadline: '2026-12-31',
+          tags: '央企,社招,AI',
+          status: '待核对',
+          note: '国聘平台；3-5年经验；报名截止2026-12-31 23:59；职责含AI服务运维与指标监控'
+        },
+        {
+          unit: '中铝铁矿控股有限公司',
+          title: '关于中铝铁矿控股有限公司竞争上岗公告',
+          url: 'https://www.chinalco.com.cn/rlzy/rlzy_zpxx/202611/t20261124_182095.html',
+          position: '内部竞争上岗岗位（详见附件）',
+          region: '北京',
+          education: '详见岗位任职条件表',
+          count: '',
+          deadline: '2026-12-07',
+          tags: '央企,竞争上岗',
+          status: '待核对',
+          note: '邮件报名 wy_shi@chinalco.com.cn；主题格式：应聘XX岗位+姓名；附件不超过5M；需报名登记表'
+        },
+        {
+          unit: '中煤绿能科技有限公司',
+          title: '中煤绿能所属天镇、渭南、东津公司及项目公司公开招聘公告',
+          url: 'https://fenbi.com/page/fenxiaozhaokaodetail/27/3268/470819694735360',
+          position: '项目负责人 / 安全专工 / 技术专工 / 点检工程师 / 电力交易员',
+          region: '山西/陕西/湖北/新疆/吉林',
+          education: '详见岗位',
+          count: '6（洮南风电项目）',
+          deadline: '2026-12-14',
+          tags: '央企,新能源',
+          status: '待核对',
+          note: '报名截止12月14日24:00；登录 zhaopin.chinacoal.com 在招聘职位处投递；不接受其他方式'
+        },
+        {
+          unit: '中国雄安集团有限公司',
+          title: '中国雄安集团有限公司2027年度校园招聘公告',
+          url: 'https://chinaxiongangroup.iguopin.com/jobCampus',
+          position: '管培生/铁军雄才（投资/数智化/研发/设计等）',
+          region: '河北雄安',
+          education: '硕士研究生及以上，2027届毕业生',
+          count: '',
+          deadline: '2026-12-12',
+          tags: '国企,校招,应届',
+          status: '待核对',
+          note: '雄安集团国聘校招专区报名，截止12月12日；每人限报1岗；八险二金、住房保障'
+        },
+        {
+          unit: '德阳市人民政府',
+          title: '德阳市2026年下半年事业单位公开考试招聘工作人员公告',
+          url: 'https://www.deyang.gov.cn/zmhd/bmbwrl/1979229.htm',
+          position: '综合类 / 教育类 / 卫生类岗位（详见附件）',
+          region: '四川德阳',
+          education: '2027年7月31日前取得相应学历学位',
+          count: '464',
+          deadline: '',
+          tags: '事业单位,编制',
+          status: '待核对',
+          note: '报名起止时间未抓取到，请回原公告核对；面向全国招聘，纳入事业编制'
+        },
+        {
+          unit: '湖南省地方志编纂院',
+          title: '湖南省地方志编纂院所属事业单位2026年公开招聘公告',
+          url: 'https://rst.hunan.gov.cn/rst/xxgk/zpzl/sydwzp/202612/t20261202_34116992.html',
+          position: '湖南省地方文献研究所岗位（详见附件）',
+          region: '湖南',
+          education: '岗位所需专业或技能条件',
+          count: '',
+          deadline: '',
+          tags: '事业单位,编制',
+          status: '待核对',
+          note: '报名起止时间未抓取到，请回原公告核对；正处级公益一类事业单位'
+        },
+        {
+          unit: '湖南省林业局',
+          title: '湖南省林业局所属事业单位2026年下半年公开招聘公告',
+          url: 'https://lyj.hunan.gov.cn/lyj/xxgk_71167/rsxx/202612/t20261202_34117029.html',
+          position: '湖南省植物园 / 林业种苗繁育示范中心岗位',
+          region: '湖南',
+          education: '岗位所需专业或技能条件',
+          count: '',
+          deadline: '',
+          tags: '事业单位,林业',
+          status: '待核对',
+          note: '报名起止时间未抓取到，请回原公告核对；2026届毕业生可按条件报考'
+        },
+        {
+          unit: '阿坝州人力资源和社会保障局',
+          title: '阿坝州事业单位2026年下半年公开招聘工作人员的公告',
+          url: 'https://www.abazhou.gov.cn/abazhou/c101965/202611/e0a399b6175a4f039bad83dceebe7fe3.shtml',
+          position: '综合类 / 教育类 / 卫生类 / 村卫生室',
+          region: '四川阿坝',
+          education: '村卫生室大专及以上；其他按岗位要求',
+          count: '261',
+          deadline: '2026-11-27',
+          tags: '事业单位,编制',
+          status: '已放弃',
+          note: '报名已于11月27日18:00截止，仅作已截止参考；笔试时间12月26—27日'
+        }
+      ];
+      return raw.map(function (item, index) {
+        return Object.assign({ id: uid(), createdAt: base - index * 1000 }, item);
+      });
+    }
+
+    function seedJobsV3() {
+      const base = Date.now();
+      const raw = [
+        {
+          unit: '益阳市赫山区人社局',
+          title: '益阳市赫山区2026年公开招聘事业单位工作人员公告',
+          url: 'https://www.yiyang.gov.cn/rsj/4530/4532/12229/content_2213959.html',
+          position: '卫健系统 / 区直事业单位岗位', region: '湖南益阳',
+          education: '按岗位要求（证书须2026-12-1前取得）', count: '77', deadline: '2026-12-11',
+          tags: '事业单位,编制,卫健', status: '待核对',
+          note: '报名12月7日9:00—12月11日17:00；网上报名 yiyang.xxwb.zfoline.net；卫健48人+区直29人'
+        },
+        {
+          unit: '惠州市委组织部 / 市人社局',
+          title: '惠州市市直事业单位2026年公开招聘急需紧缺人才公告',
+          url: 'https://www.huizhou.gov.cn/zwgk/rsxx/sydwzp/content/post_5905883.html',
+          position: '急需紧缺人才（详见岗位信息表）', region: '广东惠州',
+          education: '普通高校毕业生（含2027届）', count: '45', deadline: '2026-12-11',
+          tags: '事业单位,急需紧缺,校招', status: '待核对',
+          note: '报名12月7日9:00—12月11日16:00；报名系统 bm.gd-pa.cn/dzsys/hzrsj'
+        },
+        {
+          unit: '山东省卫生科技与人才发展中心',
+          title: '山东省卫生科技与人才发展中心2026年度公开招聘人员公告',
+          url: 'https://hrss.shandong.gov.cn/articles/ch00232/202612/9a5f2539-7f54-473d-91d5-1584988f79ba.shtml',
+          position: '专业技术初级岗位', region: '山东',
+          education: '国家承认学历学位（详见附件1）', count: '2', deadline: '2026-12-09',
+          tags: '事业单位,卫生', status: '待核对',
+          note: '报名12月3日9:00—12月9日16:00；考务平台 www.sdygzx.cn；需学历学位证、身份证、报名登记表'
+        },
+        {
+          unit: '阿坝州人力资源和社会保障局',
+          title: '阿坝州事业单位2026年下半年公开招聘工作人员的公告',
+          url: 'https://www.abazhou.gov.cn/abazhou/c101965/202611/e0a399b6175a4f039bad83dceebe7fe3.shtml',
+          position: '综合类 / 教育类 / 卫生类 / 村卫生室', region: '四川阿坝',
+          education: '村卫生室大专及以上；其他按岗位要求', count: '261', deadline: '2026-11-27',
+          tags: '事业单位,编制', status: '已放弃',
+          note: '报名已于11月27日18:00截止，仅作已截止参考；笔试12月26—27日'
+        },
+        {
+          unit: '湖南省地方志编纂院',
+          title: '湖南省地方志编纂院所属事业单位2026年公开招聘公告',
+          url: 'https://rst.hunan.gov.cn/rst/xxgk/zpzl/sydwzp/202612/t20261202_34116992.html',
+          position: '湖南省地方文献研究所岗位（详见附件）', region: '湖南',
+          education: '岗位所需专业或技能条件', count: '', deadline: '',
+          tags: '事业单位,编制', status: '待核对', note: '报名起止时间详见原公告'
+        },
+        {
+          unit: '湖南省林业局',
+          title: '湖南省林业局所属事业单位2026年下半年公开招聘公告',
+          url: 'https://rst.hunan.gov.cn/rst/xxgk/zpzl/sydwzp/202612/t20261202_34116998.html',
+          position: '湖南省植物园 / 林业种苗繁育示范中心岗位', region: '湖南',
+          education: '岗位所需专业或技能条件', count: '', deadline: '',
+          tags: '事业单位,林业', status: '待核对', note: '采取直接考核方式；报名起止时间详见原公告'
+        },
+        {
+          unit: '德阳市人民政府',
+          title: '德阳市2026年下半年事业单位公开考试招聘工作人员公告',
+          url: 'https://www.deyang.gov.cn/zmhd/bmbwrl/1979229.htm',
+          position: '综合类 / 教育类 / 卫生类岗位（详见附件）', region: '四川德阳',
+          education: '2027年7月31日前取得相应学历学位', count: '464', deadline: '',
+          tags: '事业单位,编制', status: '待核对', note: '面向全国招聘，纳入事业编制；报名起止时间详见原公告'
+        },
+        {
+          unit: '中国铁路成都局集团有限公司',
+          title: '中国铁路成都局集团有限公司2027年度招聘公告',
+          url: 'https://24365.cq.smartedu.cn/campus/view/id/740780/mark',
+          position: '铁路相关岗位（详见岗位信息表）', region: '四川成都',
+          education: '本科及以上（2027届，含未就业2026届）', count: '1069', deadline: '2026-12-16',
+          tags: '央企,校招,铁路', status: '待核对',
+          note: '报名11月17日—12月16日；中国铁路成都局人才交流网 cd-rail.com/Talent/login；每人限报1岗'
+        },
+        {
+          unit: '中共中央办公厅人事局',
+          title: '中央办公厅所属事业单位2027年度公开招聘工作人员公告',
+          url: 'https://www.mohrss.gov.cn/SYrlzyhshbzb/fwyd/SYkaoshizhaopin/zyhgjjgsydwgkzp/zpgg/202611/t20261126_601218.html',
+          position: '所属事业单位岗位（详见岗位信息表）', region: '北京',
+          education: '详见岗位信息表', count: '', deadline: '',
+          tags: '事业单位,中央单位', status: '待核对', note: '公告发布于人社部网站；报名时间与岗位表详见原公告及附件'
+        },
+        {
+          unit: '全国人大常委会办公厅人事局',
+          title: '全国人大机关所属事业单位2027年度公开招聘工作人员公告',
+          url: 'https://www.mohrss.gov.cn/SYrlzyhshbzb/fwyd/SYkaoshizhaopin/zyhgjjgsydwgkzp/zpgg/202611/t20261125_601056.html',
+          position: '机关所属事业单位岗位', region: '北京',
+          education: '按岗位专业条件（参考教育部专业目录）', count: '', deadline: '2026-12-08',
+          tags: '事业单位,中央单位', status: '待核对',
+          note: '网上报名 11月24日—12月8日，报名系统 39.97.245.206:8082；每人限报1岗'
+        },
+        {
+          unit: '南京市市场监督管理局',
+          title: '南京市市场监督管理局所属事业单位2026年12月公开招聘工作人员公告',
+          url: 'https://rsj.nanjing.gov.cn/njsrlzyhshbzj/202612/t20261201_6052767.html',
+          position: '专业技术岗（计量院 / 锅炉压力容器检验研究院等）', region: '江苏南京',
+          education: '详见岗位信息表', count: '6', deadline: '2026-12-11',
+          tags: '事业单位,编制', status: '待核对',
+          note: '报名至12月11日16:00；邮件报名，邮件以「姓名+专业+应聘岗位名称」命名；详见原公告邮箱'
+        },
+        {
+          unit: '南京市人力资源和社会保障局',
+          title: '南京市教育系统部分事业单位2026年12月公开招聘教师公告',
+          url: 'https://rsj.nanjing.gov.cn/njsrlzyhshbzj/202612/t20261203_6054590.html',
+          position: '编制内教师（27家事业单位）', region: '江苏南京',
+          education: '硕士及以上；须有相应教师资格证', count: '331', deadline: '',
+          tags: '教师,事业单位,编制', status: '待核对',
+          note: '面向2027年普通高校毕业生及国境外同期毕业人员；报名起止时间详见原公告'
+        },
+        {
+          unit: '上海师范大学',
+          title: '上海师范大学公开招聘工作人员公告（专职辅导员）',
+          url: 'https://rsj.sh.gov.cn/tzpgg_17408/20261130/t0035_1444959.html',
+          position: '专职辅导员', region: '上海',
+          education: '研究生毕业，硕士及以上学位', count: '11', deadline: '',
+          tags: '高校,辅导员,事业单位', status: '待核对',
+          note: '须中共党员；38周岁以下；须入驻学生生活园区；报名方式详见原公告'
+        },
+        {
+          unit: '上海师范大学',
+          title: '上海师范大学公开招聘工作人员公告（教学科研岗）',
+          url: 'https://rsj.sh.gov.cn/tzpgg_17408/20260129/t0035_1438289.html',
+          position: '教学科研岗（八大重点领域）', region: '上海',
+          education: '详见各学院岗位计划', count: '', deadline: '2026-12-31',
+          tags: '高校,事业单位,科研', status: '待核对',
+          note: '电子邮件报名至各学院邮箱，主题注明姓名和应聘岗位；报名截止12月31日（招满即止）'
+        },
+        {
+          unit: '湘西州人力资源和社会保障局',
+          title: '2026年湘西自治州事业单位第二次公开招聘工作人员公告',
+          url: 'https://rsj.xxz.gov.cn/ywxx_170/sydwzp/202611/t20261119_2388160.html',
+          position: 'A类综合管理 / E类医疗卫生岗位', region: '湖南湘西',
+          education: '详见岗位计划简介表', count: '', deadline: '',
+          tags: '事业单位,编制', status: '已放弃',
+          note: '报名已结束，现处于笔试参考确认阶段（12月2日—4日）；准考证打印12月9日—12日'
+        },
+        {
+          unit: '丽水市人力资源和社会保障局',
+          title: '丽水市教育局直属学校2027年公开招聘教师公告',
+          url: 'https://rsj.lishui.gov.cn/col/col1229574716/art/2026/art_6e9aa901472d4f749c28cb6629ffe41b.html',
+          position: '教育局直属学校教师', region: '浙江丽水',
+          education: '详见岗位；需学历学位证书或就业推荐表', count: '', deadline: '2026-12-18',
+          tags: '教师,事业单位', status: '待核对',
+          note: '报名截至12月18日12:00；网上报名 rsgl.zjlsedu.com.cn:8027/zp-pc/login；每人限报1岗'
+        },
+        {
+          unit: '江山市人民政府',
+          title: '江山市2026年公开招聘事业编制教师公告',
+          url: 'https://www.jiangshan.gov.cn/col/col1229080271/art/2026/art_f07563034f2b46218c4f840452e79332.html',
+          position: '事业编制教师', region: '浙江江山',
+          education: '详见岗位计划表', count: '', deadline: '',
+          tags: '教师,事业单位,编制', status: '待核对',
+          note: '最低服务年限5年；报名起止时间详见原公告'
+        },
+        {
+          unit: '潢川县人民政府',
+          title: '2026年潢川县职业中等专业学校公开招聘教师公告',
+          url: 'https://www.huangchuan.gov.cn/2026/12-01/816316.html',
+          position: '数学教师3名 / 电子商务专业课教师2名', region: '河南潢川',
+          education: '数学本科及以上；电商本科或全日制专科+技师以上', count: '5', deadline: '',
+          tags: '教师,事业单位', status: '待核对',
+          note: '数学教师需高中教师资格证、35周岁以下；电商教师40周岁以下；报名方式详见原公告'
+        },
+        {
+          unit: '平凉市教育局',
+          title: '平凉市市直学校公开招聘国家协议培养师范生公告',
+          url: 'https://jyj.pingliang.gov.cn/zwgk/gkml/tzgg/art/2026/art_03645c2c3e6649a2b8791c178143fb82.html',
+          position: '语文/英语/数学/体育/小学教育等学科教师', region: '甘肃平凉',
+          education: '2026届、2027届国家公费师范生及优师计划毕业生', count: '34', deadline: '',
+          tags: '教师,公费师范生', status: '待核对', note: '须持有与甘肃省教育厅签订的培养协议书；报名方式详见原公告'
+        },
+        {
+          unit: '韶关市人民政府',
+          title: '华中师范大学韶州学校2026年下半年公开招聘专任教师公告',
+          url: 'https://www.sg.gov.cn/bmpdlm/rlzyhshbzj/yw/rsrc/content/post_2897940.html',
+          position: '专任教师（语文/数学/英语/体音美等）', region: '广东韶关',
+          education: '详见岗位条件', count: '', deadline: '',
+          tags: '教师,事业单位', status: '已放弃',
+          note: '报名确认12月9日—10日，笔试12月13日（武汉考点）；报名阶段已结束'
+        },
+        {
+          unit: '舟山市教育局',
+          title: '2026年下半年舟山市直属普通高中、初中学校公开招聘教师公告',
+          url: 'https://zsjy.zhoushan.gov.cn/col/col1229339484/art/2026/art_5a99948e8abc44e9996a2cbb57a79d15.html',
+          position: '事业编制教师（普通高中/初中）', region: '浙江舟山',
+          education: '详见岗位计划表', count: '50', deadline: '',
+          tags: '教师,事业单位,编制', status: '待核对', note: '符合人才政策可享受相应待遇；报名方式详见原公告附件'
+        },
+        {
+          unit: '新昌县人民政府',
+          title: '2026年新昌县教体系统第二次公开招聘教师公告',
+          url: 'https://www.zjxc.gov.cn/col/col1229398687/art/2026/art_25995612d0f34a52b471876c94daabc1.html',
+          position: '中小学教师', region: '浙江新昌',
+          education: '普通高校本科及以上；需相应教师资格证', count: '3', deadline: '',
+          tags: '教师,事业单位', status: '待核对', note: '户籍不限；38周岁及以下；报名起止时间详见原公告'
+        },
+        {
+          unit: '山东省人力资源和社会保障厅',
+          title: '山东医药大学附属医院2026年公开招聘人员公告',
+          url: 'https://hrss.shandong.gov.cn/articles/ch00232/202612/863c15cb-ee46-4494-a3e2-9e4747ebee32.shtml',
+          position: '医疗卫生岗位（省属三甲综合医院）', region: '山东滨州',
+          education: '详见岗位汇总表', count: '112', deadline: '',
+          tags: '医院,事业单位,卫生', status: '待核对', note: '初级岗40周岁以下、中级岗45周岁以下；报名起止时间详见原公告'
+        },
+        {
+          unit: '天津市宝坻区人民政府',
+          title: '2026年天津市宝坻区中医医院第二批高层次人才公开招聘公告',
+          url: 'https://www.tjbd.gov.cn/sy/gsgg/202612/t20261201_7667138.html',
+          position: '高层次人才（差额拨款）', region: '天津宝坻',
+          education: '详见岗位计划表', count: '9', deadline: '',
+          tags: '医院,事业单位,高层次人才', status: '待核对', note: '咨询电话022-82650767；报名方式详见原公告'
+        },
+        {
+          unit: '北京市人力资源和社会保障局',
+          title: '首都医科大学附属北京儿童医院2026年公开招聘公告（第五批）',
+          url: 'https://rsj.beijing.gov.cn/xxgk/gkzp/202612/t20261201_4961802.html',
+          position: '医疗/科研岗位', region: '北京',
+          education: '详见岗位条件', count: '', deadline: '',
+          tags: '医院,事业单位,卫生', status: '待核对',
+          note: '对象为2026年博士后出站人员及符合人才引进条件的社会人员；报名方式详见原公告'
+        },
+        {
+          unit: '娄底市人力资源和社会保障局',
+          title: '娄底市市直医疗卫生单位2026年高层次和急需紧缺人才招聘（第二批）公告',
+          url: 'https://rsj.hnloudi.gov.cn/ldbzj/07/202612/41f25f7c2a6c4a99a6ee5cd44503617e.shtml',
+          position: '临床医师 / 护士等岗位', region: '湖南娄底',
+          education: '详见岗位条件', count: '', deadline: '',
+          tags: '医院,事业单位,高层次人才', status: '待核对',
+          note: '临床医师须2026年12月31日前取得规培合格证（符合例外情形除外）；报名方式详见原公告'
+        },
+        {
+          unit: '绍兴市上虞区人民政府',
+          title: '2026年下半年绍兴市上虞人民医院医共体公开招聘编外人员公告',
+          url: 'https://www.shangyu.gov.cn/col/col1229670081/art/2026/art_a60bf7c5c24645c5bb1cc81152a70af9.html',
+          position: '中医医生 / 中药药剂 / 医师（全科诊疗）', region: '浙江绍兴上虞',
+          education: '大专及以上（部分岗位全日制大专及以上）', count: '4', deadline: '',
+          tags: '医院,编外,卫生', status: '待核对', note: '需相应执业资格；报名方式详见原公告'
+        },
+        {
+          unit: '松滋市人民政府',
+          title: '松滋市2026年基层医疗卫生专业技术人员专项公开招聘公告',
+          url: 'http://zwgk.hbsz.gov.cn/31396/112220263/t102220263124/762482.shtml',
+          position: '乡镇卫生院岗位（定向医学生）', region: '湖北松滋',
+          education: '学历证书及学信网备案表', count: '', deadline: '2026-12-11',
+          tags: '医院,事业单位,卫生', status: '待核对',
+          note: '报名12月3日—12月11日，线下报名：市卫健局402办公室；采取直接考核方式'
+        },
+        {
+          unit: '湖南省人力资源和社会保障厅',
+          title: '南华大学附属第二医院2026年公开招聘公告',
+          url: 'https://rst.hunan.gov.cn/rst/xxgk/zpzl/sydwzp/202611/t20261126_34112488.html',
+          position: '事业单位工作人员（三甲综合医院）', region: '湖南衡阳',
+          education: '岗位所需专业或技能条件', count: '', deadline: '',
+          tags: '医院,事业单位,卫生', status: '待核对', note: '报名起止时间详见原公告'
+        },
+        {
+          unit: '武义县人民政府',
+          title: '武义县卫生健康局下属医疗单位博士研究生招聘公告',
+          url: 'https://www.zjwy.gov.cn/col/col1229185734/art/2026/art_f0610ce57caf49d2a14d5ea81c8a47d1.html',
+          position: '临床医师 / 中医师 / 口腔医师', region: '浙江武义',
+          education: '博士研究生，45周岁以下', count: '5', deadline: '2026-12-31',
+          tags: '医院,事业单位,博士', status: '待核对',
+          note: '即日起至12月31日17:00，以邮件发送时间为准；户籍不限'
+        },
+        {
+          unit: '上海市人力资源和社会保障局',
+          title: '上海市保健医疗中心工作人员招聘公告',
+          url: 'https://rsj.sh.gov.cn/tzpgg_17408/20261126/t0035_1444905.html',
+          position: 'B超医师 / 中医医师 / 麻醉护士 / 内科护士等', region: '上海',
+          education: '研究生及以上', count: '', deadline: '',
+          tags: '医院,事业单位,卫生', status: '待核对', note: '部分岗位限应届生；报名方式详见原公告'
+        },
+        {
+          unit: '山西省卫生健康委员会',
+          title: '山西医科大学第一医院2026年急需紧缺高层次人才招聘公告',
+          url: 'https://wjw.shanxi.gov.cn/zfxxgk/fdzdgknr/gggs/202611/t20261130_10274532.shtml',
+          position: '急需紧缺高层次人才（三甲医院）', region: '山西太原',
+          education: '详见岗位表', count: '9', deadline: '',
+          tags: '医院,事业单位,高层次人才', status: '待核对', note: '政策咨询0351-4639024；报名方式详见原公告及附件'
+        },
+        {
+          unit: '新疆维吾尔自治区人力资源和社会保障厅',
+          title: '喀什地区2026年“才聚喀什·智惠丝路”招才引智公告',
+          url: 'https://rst.xinjiang.gov.cn/xjrst/c112746/202612/3d0457b0fdc84bbab526e29c0bcc14dc.shtml',
+          position: '事业单位人才引进 / 企业岗位', region: '新疆喀什',
+          education: '详见岗位表', count: '', deadline: '2026-12-16',
+          tags: '人才引进,事业单位', status: '待核对',
+          note: '报名12月5日10:30—12月16日18:00；报名系统 ces.kstalent.cn/kashi/zcyz.php'
+        },
+        {
+          unit: '湖北省人力资源和社会保障厅',
+          title: '湖北汽车工业学院2026年第二批人才引进公告',
+          url: 'https://rst.hubei.gov.cn/bmdt/ztzl/ywzl/hbsszsydwgkzp/zpgg/202612/t20261202_6138887.shtml',
+          position: '教学科研岗位（详见岗位表）', region: '湖北十堰',
+          education: '详见岗位表', count: '25', deadline: '',
+          tags: '高校,人才引进,事业单位', status: '待核对', note: '报名起止时间详见原公告'
+        },
+        {
+          unit: '广安市人民政府',
+          title: '广安市卫健委直属医疗机构2026年下半年“小平故里英才工程”引进高层次人才公告',
+          url: 'https://www.guang-an.gov.cn/zfxxgk/c112411/pc/content/content_2125880890517684224.html',
+          position: '直属医疗机构高层次人才', region: '四川广安',
+          education: '详见岗位条件', count: '', deadline: '',
+          tags: '医院,人才引进,事业编制', status: '待核对',
+          note: '全部占用事业编制；最低服务年限5年；报名方式详见原公告'
+        },
+        {
+          unit: '白银市人民政府',
+          title: '白银市2026年第二批引进高层次和急需紧缺人才公告',
+          url: 'https://www.baiyin.gov.cn/ywdt/tzgg8181/art/2026/art_a1063f8abdbf42ebad74ad2ddafb396d.html',
+          position: '高层次和急需紧缺专业技术人才', region: '甘肃白银',
+          education: '本科及以上（本科≤33岁，硕士≤38岁，博士≤43岁）', count: '', deadline: '',
+          tags: '人才引进,事业单位', status: '待核对', note: '境外学历需QS前300且具国内全日制本科学历学位；报名方式详见原公告'
+        },
+        {
+          unit: '湖北省人力资源和社会保障厅',
+          title: '长江工程职业技术学院2026年人才引进公告',
+          url: 'https://rst.hubei.gov.cn/bmdt/ztzl/ywzl/hbsszsydwgkzp/zpgg/202608/t20260826_6001619.shtml',
+          position: '专业技术岗位（详见岗位表）', region: '湖北武汉',
+          education: '详见岗位表', count: '', deadline: '2026-12-31',
+          tags: '高校,人才引进,事业单位', status: '待核对',
+          note: '报名至12月31日；网上注册报名 rs.cjit.edu.cn/ZP；岗位招满为止'
+        },
+        {
+          unit: '广东省人大常委会',
+          title: '广东省人大常委会机关2027年度选调2名优秀大学毕业生',
+          url: 'https://www.gdpc.gov.cn/gdrdw/zyfb/content/post_244235.html',
+          position: '机关选调生', region: '广东',
+          education: '2027年全日制本科及以上应届优秀毕业生', count: '2', deadline: '2026-12-04',
+          tags: '选调生,公务员', status: '待核对',
+          note: '报名11月30日9:00—12月4日16:00；12月27日笔试，设北京/广州/深圳考点'
+        },
+        {
+          unit: '广东省委组织部 / 省人社厅',
+          title: '广东省2027年度选调优秀大学毕业生公告',
+          url: 'https://www.xingning.gov.cn/xxgk/zdlyxxgk/gwyzkxx/content/post_2970895.html',
+          position: '全省各级机关选调生', region: '广东',
+          education: '部分国内高校2027年全日制本科及以上应届毕业生', count: '1362', deadline: '2026-12-04',
+          tags: '选调生,公务员', status: '待核对',
+          note: '报名11月30日9:00—12月4日16:00；报名系统 ggfw.hrss.gd.gov.cn/yxks/index.do；只能报1个职位'
+        },
+        {
+          unit: '广东省科学技术厅',
+          title: '广东省科学技术厅2027年度计划招录2名选调生',
+          url: 'https://gdstc.gd.gov.cn/zwgk_n/tzgg/content/post_4986746.html',
+          position: '选调生（单位代码1990047）', region: '广东',
+          education: '2027年应届优秀大学毕业生', count: '2', deadline: '2026-12-04',
+          tags: '选调生,公务员', status: '待核对', note: '报名11月30日9:00—12月4日16:00；报名系统 ggfw.hrss.gd.gov.cn/yxks/index.do'
+        },
+        {
+          unit: '广州市人力资源和社会保障局',
+          title: '广州市人力资源市场服务中心2026年度高校毕业生基层公共就业创业服务岗位招募公告',
+          url: 'https://rsj.gz.gov.cn/ywzt/jycy/jgsydwbwryzp/content/post_11127614.html',
+          position: '基层公共就业创业服务岗位', region: '广东广州',
+          education: '高校毕业生（含登记失业/就业困难人员）', count: '', deadline: '2026-12-09',
+          tags: '基层岗位,高校毕业生', status: '待核对',
+          note: '报名12月3日9:00—12月9日17:00；报名系统 sydwzk.cn/gdrlgkzp2026'
+        },
+        {
+          unit: '北京市西城区卫生健康系统',
+          title: '西城区卫生健康系统2026年第三批事业单位公开招聘工作人员公告',
+          url: 'https://rsj.beijing.gov.cn/xxgk/gkzp/202611/t20261125_4957768.html',
+          position: '卫生健康系统事业单位岗位', region: '北京西城',
+          education: '详见需求表', count: '', deadline: '2026-12-04',
+          tags: '医院,事业单位,卫生', status: '待核对',
+          note: '报名11月30日9:00—12月4日16:00；西城区政府网站卫生健康栏目报名；每人限报1岗'
+        },
+        {
+          unit: '遂宁市人力资源和社会保障局',
+          title: '遂宁市人力资源和社会保障信息中心关于公开招聘3名聘用人员的公告',
+          url: 'https://rsj.suining.gov.cn/xinwen/show/1c0d8df73d7cf9b785a7e27c1034a416.html',
+          position: '综合岗位2名 / 窗口岗位1名', region: '四川遂宁',
+          education: '综合岗大专及以上；窗口岗高中/中职及以上', count: '3', deadline: '',
+          tags: '编外,事业单位', status: '待核对', note: '40岁以下；报名起止时间详见原公告'
+        },
+        {
+          unit: '成都市金牛区人民政府',
+          title: '2026年成都市金牛区公开招聘编外人员公告',
+          url: 'https://www.jinniu.gov.cn/jinniu/c161343/2026-12/02/content_3630e9d72e794453896d585b7b1ab555.shtml',
+          position: '窗口岗位（12333咨询 / 12345工单）', region: '四川成都金牛',
+          education: '大专及以上（需学历认证报告）', count: '2', deadline: '',
+          tags: '编外,基层岗位', status: '待核对', note: '报名起止时间详见原公告'
+        },
+        {
+          unit: '重庆市璧山区人力资源和社会保障局',
+          title: '重庆市璧山区人社局公开招聘公益性岗位工作人员简章',
+          url: 'https://www.bishan.gov.cn/zwgk_241/gsgg/zlxx/202612/t20261201_16507164_wap.html',
+          position: '劳动保障协管岗2名 / 综合服务岗1名', region: '重庆璧山',
+          education: '离校两年内登记失业高校毕业生', count: '3', deadline: '',
+          tags: '公益性岗位,基层岗位', status: '待核对', note: '需重庆户籍、有劳动能力和就业需求；报名方式详见原公告'
+        },
+        {
+          unit: '四平市铁西区人力资源和社会保障局',
+          title: '铁西区人社局关于2026年公开招聘就业服务专员（公益性岗位）人员的公告（第二批）',
+          url: 'http://txq.siping.gov.cn/zw/tzgg/202611/t20261124_781122.html',
+          position: '就业服务专员（公益性岗位）', region: '吉林四平铁西',
+          education: '需就业困难人员认定等材料', count: '', deadline: '2026-12-11',
+          tags: '公益性岗位,基层岗位', status: '待核对',
+          note: '现场报名12月7日—12月11日（8:30-11:30、13:00-16:30）；铁西区综治中心一楼'
+        },
+        {
+          unit: '福州市仓山区人民政府',
+          title: '2026年12月仓山区公益性岗位街道（镇）、工业园区专职劳动保障协理员补充招聘公告',
+          url: 'https://www.fzcangshan.gov.cn/xjwz/xxgk/tzgg/gsgg/202612/t20261202_5398946.htm',
+          position: '专职劳动保障协理员', region: '福建福州仓山',
+          education: '就业困难人员；大专及以上需学籍验证报告', count: '', deadline: '2026-12-14',
+          tags: '公益性岗位,基层岗位', status: '待核对',
+          note: '现场报名12月1日—12月14日工作日；仓山区江边洲路1号临江新天地美墩苑3号楼5层525室'
+        },
+        {
+          unit: '北京市人力资源和社会保障局',
+          title: '北京市科学技术研究院2026年度急需紧缺人才引进公告',
+          url: 'https://rsj.beijing.gov.cn/xxgk/gkzp/202611/t20261126_4958307.html',
+          position: '智慧养老 / 应用研发与成果转化岗位', region: '北京',
+          education: '硕博人员占比高，详见岗位需求', count: '', deadline: '',
+          tags: '科研机构,人才引进,事业单位', status: '待核对', note: '报名起止时间详见原公告'
+        },
+        {
+          unit: '北京市丰台区教委', title: '2026年北京市丰台区教委所属事业单位公开招聘工作人员24人公告',
+          url: 'https://www.bjft.gov.cn/xxfb/gkzp/202611/t20261125_231309.shtml', position: '事业单位工作人员（高层次社会人员）', region: '北京',
+          education: '详见岗位要求表', count: '24', deadline: '2026-12-02', tags: '教师,事业单位', status: '已放弃',
+          note: '报名11月26日—12月2日已截止；现场报名'
+        },
+        {
+          unit: '龙岩市应急管理局', title: '2026年福建龙岩市应急管理局直属事业单位公开招聘紧缺急需专业技术人员4人公告',
+          url: 'https://rsj.longyan.gov.cn/zwgk/gggs/202611/t20261125_2325616.htm', position: '紧缺急需专业技术人员', region: '福建龙岩',
+          education: '详见岗位条件', count: '4', deadline: '2026-12-06', tags: '事业单位', status: '待核对',
+          note: '需两年及以上工作经历；纳入事业编制；最低服务年限5年；报名方式详见原公告'
+        },
+        {
+          unit: '兰州市教育局', title: '2027年甘肃兰州市教育系统公开招聘公费师范毕业生、优师计划和国优计划毕业生340人公告',
+          url: 'https://jyj.lanzhou.gov.cn/art/2026/11/24/art_288_1754720.html', position: '教师（公费师范340人/优师计划23人）', region: '甘肃兰州',
+          education: '公费师范/优师计划/国优计划毕业生', count: '363', deadline: '2026-12-08', tags: '教师,事业单位,编制', status: '待核对',
+          note: '网上报名11月30日9:00—12月8日17:00；市人社局官网 rsj.lanzhou.gov.cn'
+        },
+        {
+          unit: '广西质量工程职业技术学院', title: '2026年广西质量工程职业技术学院公开招聘急需紧缺高层次人才6人公告',
+          url: 'http://scjdglj.gxzf.gov.cn/zwgk/tzgg/t28381928.shtml', position: '高层次人才', region: '广西南宁',
+          education: '详见岗位信息表', count: '6', deadline: '2026-12-31', tags: '高校,人才引进,事业单位', status: '待核对',
+          note: '报名截止12月31日；咨询0771-2348051；广西市场监管局官网'
+        },
+        {
+          unit: '中国合格评定国家认可中心', title: '2026年中国合格评定国家认可中心第三批公开招聘工作人员5人公告',
+          url: 'https://www.cnas.org.cn/zxzx/zxtz/art/2026/art_1131076097.html', position: '工作人员（社会人员）', region: '北京',
+          education: '最高学历对应毕业证学位证', count: '5', deadline: '2026-12-07', tags: '事业单位,中央单位', status: '待核对',
+          note: '报名11月24日9:00—12月7日24:00；平台 lusiax.com/ecos/1757264703；每人限报1岗'
+        },
+        {
+          unit: '水利部淮河水利委员会', title: '水利部派驻流域管理机构（淮河水利委员会）所属事业单位公开招聘2027年高校应届毕业生32人公告',
+          url: 'https://www.hrc.gov.cn/main/tzgg/1085542.jhtml', position: '专业技术岗位（水利/会计/计算机等）', region: '安徽/江苏/山东',
+          education: '2027年高校应届毕业生', count: '32', deadline: '2026-12-05', tags: '事业单位,中央单位,应届', status: '待核对',
+          note: '报名截止12月5日；淮河水利网 hrc.gov.cn；工作地点安徽蚌埠/江苏/山东'
+        },
+        {
+          unit: '中国社会科学院语言研究所', title: '中国社会科学院语言研究所2027年度公开招聘第一批专业技术人员7人公告',
+          url: 'http://ling.cass.cn/tongzhi/202611/t20261124_6080827.html', position: '专业技术人员', region: '北京',
+          education: '详见岗位信息表', count: '7', deadline: '2026-12-13', tags: '科研机构,事业单位', status: '待核对',
+          note: '报名11月24日—12月13日18:00；中国社会科学院语言研究所官网'
+        },
+        {
+          unit: '中国银联', title: '中国银联2027年度校园招聘工作人员132人公告',
+          url: 'https://join.unionpay.com', position: '10类岗位（业务产品/技术开发/系统运维/运营职能等）', region: '上海（全国有岗）',
+          education: '2027届应届毕业生及留学回国人员', count: '132', deadline: '2026-12-16', tags: '国企,校招', status: '待核对',
+          note: '中国银联招聘官网报名，即日起至12月16日24:00；每人限报2个岗位，不设现场报名；金饭碗岗位含黄山/深圳分公司'
+        },
+        {
+          unit: '苏州科技大学', title: '江苏苏州科技大学2026年公开招聘工作人员29人公告（第二批）',
+          url: 'https://jshrss.jiangsu.gov.cn/art/2026/11/24/art_78506_11863997.html', position: '高校工作人员', region: '江苏苏州',
+          education: '博士/副高/正高（详见岗位表）', count: '29', deadline: '2026-12-29', tags: '高校,事业单位', status: '待核对',
+          note: '报名截止12月29日；博士≤40岁、副高≤45岁、正高≤50岁；江苏省人社厅官网'
+        },
+        {
+          unit: '江苏海事职业技术学院', title: '2026年江苏海事职业技术学院公开招聘专职辅导员6人公告',
+          url: 'https://jshrss.jiangsu.gov.cn/art/2026/11/24/art_78506_11864029.html', position: '专职辅导员（心理辅导员等）', region: '江苏南京',
+          education: '硕士及以上（中共党员）', count: '6', deadline: '2026-12-02', tags: '高校,辅导员,事业单位', status: '已放弃',
+          note: '报名11月25日—12月2日已截止；笔试12月26日；须服务4年以上；江苏省人社厅官网'
+        },
+        {
+          unit: '内蒙古自治区气象部门', title: '内蒙古自治区气象部门2027年度事业单位公开招聘65名应届毕业生公告（202701号）',
+          url: 'https://www.cma.gov.cn/zfxxgk/gknr/rsxx/zpxx/202611/t20261124_8158694.html', position: '气象类/非气象类岗位', region: '内蒙古',
+          education: '2027年应届毕业生', count: '65', deadline: '2026-12-08', tags: '事业单位,应届', status: '待核对',
+          note: '国家气象系统事业编制；报名截止12月8日；笔试非气象类12月26日、气象类12月27日'
+        },
+        {
+          unit: '运城学院', title: '山西运城学院2026年公开招聘校招企用博士研究生4人公告',
+          url: 'https://rst.shanxi.gov.cn/ztzl/zpxx/szsydwzpgg/202611/t20261125_10266839.shtml', position: '博士研究生（专业技术岗）', region: '山西运城',
+          education: '博士研究生', count: '4', deadline: '2026-12-15', tags: '高校,人才引进,博士', status: '待核对',
+          note: '报名截止12月15日；校招企用模式；山西省人社厅官网'
+        },
+        {
+          unit: '上海市杨浦区卫健系统', title: '上海市杨浦区卫健系统事业单位招聘高层次人才19人公告',
+          url: 'https://www.shyp.gov.cn/zhengwu/wjw-gzcy/2026/327/5881.html', position: '卫生健康高层次人才（19岗19人）', region: '上海杨浦',
+          education: '本科及以上，一般50周岁以下', count: '19', deadline: '2026-12-01', tags: '医院,卫生,人才引进', status: '已放弃',
+          note: '报名12月1日已截止；紧缺岗位年龄可放宽至55岁；杨浦区政府官网'
+        },
+        {
+          unit: '上海中汇亿达金融信息技术有限公司', title: '上海中汇亿达金融信息技术有限公司2027年度公开招聘工作人员35人公告',
+          url: 'https://www.pbc.gov.cn/renshisi/144501/144513/5836227/5836240/2026112418434658579/index.html', position: '3个岗位（产品研发/项目实施/JAVA开发，上海32人北京3人）', region: '上海/北京',
+          education: '2027届应届生及社会在职人员', count: '35', deadline: '2026-12-13', tags: '国企,校招', status: '待核对',
+          note: '中国人民银行官网发布；报名入口 www.cfets-comstar.com/join，截止12月13日18:00；每人限报1岗；中国外汇交易中心下属子公司'
+        },
+        {
+          unit: '新疆理工职业大学', title: '新疆理工职业大学2026年面向高校毕业生公开招聘事业单位工作人员35人公告',
+          url: 'https://rst.xinjiang.gov.cn/xjrst/c112746/202611/56baee832a0348d48475e7581e101e59.shtml', position: '事业单位工作人员（博士/高级职称）', region: '新疆喀什',
+          education: '博士或高级职称', count: '35', deadline: '2026-12-10', tags: '高校,事业单位,人才引进', status: '待核对',
+          note: '博士≤40岁、副高≤45岁、正高≤50岁；隶属新疆生产建设兵团；新疆人社厅官网'
+        },
+        {
+          unit: '青田县机关事业单位', title: '2026年浙江丽水市青田县机关事业单位公开选调（选聘）工作人员20人公告',
+          url: 'https://www.qingtian.gov.cn/col/col1229428152/art/2026/art_0e8463f7c1d04308badc296939f5ac9e.html', position: '选调公务员7名/选聘事业人员13名', region: '浙江丽水',
+          education: '在编在岗人员（详见计划表）', count: '20', deadline: '2026-12-03', tags: '选调,事业单位', status: '待核对',
+          note: '报名截止12月3日；面向青田县机关事业单位在编在岗人员；青田县政府官网'
+        },
+        {
+          unit: '衢州市教育局', title: '2027年浙江衢州市教育局直属学校公开招聘事业编制教育人才111人公告',
+          url: 'https://www.qz.gov.cn/col/col1229460502/art/2026/art_d2223c79ecaa4e47ab46636d1bbcc353.html', position: '事业编制教育人才', region: '浙江衢州',
+          education: '本科及以上（2027届/在职教师）', count: '111', deadline: '2026-12-04', tags: '教师,事业单位,编制', status: '待核对',
+          note: '招聘条件计算截止12月4日；需相应教师资格证；报名方式详见原公告'
+        },
+        {
+          unit: '衢州市体育运动学校', title: '浙江衢州市体育运动学校2027年公开招聘事业编制优秀在职教师公告',
+          url: 'https://www.qz.gov.cn/col/col1229039490/art/2026/art_8f69371967e24c1eacbead552660ce69.html', position: '高中语文/数学/英语等在职教师', region: '浙江衢州',
+          education: '本科及以上（在职教师，3学年以上教学经历）', count: '', deadline: '2026-12-04', tags: '教师,事业单位,编制', status: '待核对',
+          note: '报名截止12月4日；需现单位同意报考证明；衢州市政府官网'
+        },
+        {
+          unit: '内蒙古自治区精神卫生中心', title: '内蒙古自治区精神卫生中心2026年度招聘40名合同制工作人员公告',
+          url: 'https://nmgsyy.cn/plate_page.html?id=2458', position: '合同制工作人员（护理/精神科等）', region: '内蒙古呼和浩特',
+          education: '详见岗位需求表（部分年龄放宽至35岁）', count: '40', deadline: '2026-12-11', tags: '医院,卫生,编外', status: '待核对',
+          note: '医院官网原文；报名12月7日9:00—12月11日17:00在内蒙古人事考试网；笔试12月20日'
+        },
+        {
+          unit: '根河市人民政府', title: '根河市人民政府2026年面向社会公开招聘第二批乡镇及政府专职消防队员的公告',
+          url: 'https://www.genhe.gov.cn/News/show/1454656.html', position: '乡镇及政府专职消防队员', region: '内蒙古根河',
+          education: '高中及以上', count: '26', deadline: '2026-12-07', tags: '基层岗位,消防', status: '待核对',
+          note: '报名12月3日至12月7日17:00；体能测试和面试；合同制管理'
+        },
+        {
+          unit: '呼伦贝尔市消防救援支队', title: '呼伦贝尔市消防救援支队2026年度公开招录19名政府专职消防员公告',
+          url: 'https://nmg.huatu.com/2026/1203/1881189.html', position: '消防队员4人/消防文员15人', region: '内蒙古呼伦贝尔',
+          education: '详见岗位表', count: '19', deadline: '2026-12-07', tags: '基层岗位,消防', status: '待核对',
+          note: '官方渠道为支队公告；报名12月1日—12月7日12:00；参考国家综合性消防救援队伍招录标准'
+        },
+        {
+          unit: '呼和浩特市玉泉区', title: '2026年呼和浩特市玉泉区公益性岗位招聘30人公告',
+          url: 'https://nmg.huatu.com/2026/1202/1881188.html', position: '就业协理员/辅助性岗位（30人）', region: '内蒙古呼和浩特',
+          education: '就业困难人员（大龄失业/残疾/零就业家庭等）', count: '30', deadline: '2026-12-11', tags: '公益性岗位,基层岗位', status: '待核对',
+          note: '官方发布渠道为呼市玉泉区人社局微信公众号；报名12月3日—12月11日；结构化面试'
+        },
+        {
+          unit: '呼和浩特海关', title: '呼和浩特海关所属事业单位2026年引进高层次人才公告',
+          url: 'http://impta.com.cn/open.asp?filename=20261130174554.asp&id=15649&path=shiyedanwei', position: '高层次人才（呼和浩特国际旅行卫生保健中心）', region: '内蒙古呼和浩特',
+          education: '详见岗位表', count: '1', deadline: '2026-12-20', tags: '事业单位,人才引进,高层次', status: '待核对',
+          note: '报名11月30日9:00—12月20日17:00；面谈；内蒙古人事考试网官方发布'
+        },
+        {
+          unit: '内蒙古农业大学职业技术学院', title: '内蒙古农业大学职业技术学院2026年人才引进公告',
+          url: 'https://zy.imau.edu.cn/info/1053/59092.htm', position: '高层次人才（绿色通道）', region: '内蒙古包头',
+          education: '高层次人才（详见需求信息表）', count: '2', deadline: '2026-12-31', tags: '高校,人才引进', status: '待核对',
+          note: '学院官网原文；报名12月1日9:00—12月31日17:00；试讲考核；地点包头土默特右旗'
+        },
+        {
+          unit: '新华通讯社', title: '新华通讯社公开招聘142名2027年应届高校毕业生公告',
+          url: 'https://www.mohrss.gov.cn/SYrlzyhshbzb/fwyd/SYkaoshizhaopin/zyhgjjgsydwgkzp/zpgg/202611/t20261125_601008.html', position: '总社91人/国内分社51人', region: '北京',
+          education: '2027年应届高校毕业生', count: '142', deadline: '2026-12-10', tags: '中央单位,校招,应届', status: '待核对',
+          note: '报名至12月10日18:00；总社限报1岗、分社限报2岗；新华社人才招聘网 job.xinhua-news.cn'
+        },
+        {
+          unit: '呼伦贝尔市委人才办', title: '智汇呼伦贝尔走进高校专项引进人才256名公告',
+          url: 'https://jyj.hlbe.gov.cn/News/show/1465100.html', position: '刚性引进人才256人（含企业69人）', region: '内蒙古呼伦贝尔',
+          education: '本科38岁/硕士43岁/博士50岁以下', count: '256', deadline: '2026-12-18', tags: '人才引进,事业单位', status: '待核对',
+          note: '呼伦贝尔市政府官网原文；报名11月13日—12月18日；2027应届可报名'
+        },
+        {
+          unit: '包头轻工职业技术学院', title: '包头轻工职业技术学院2026年下半年博士及高技能人才引进10名公告',
+          url: 'https://www.btqy.edu.cn/info/1018/6944.htm', position: '博士及高技能人才', region: '内蒙古包头',
+          education: '博士（40-45岁）/高技能人才', count: '10', deadline: '2027-01-31', tags: '高校,人才引进,博士', status: '待核对',
+          note: '学院官网原文；简历发 btqgxy@163.com；需先申请英才兴蒙工程五/六类人才预认定'
+        },
+        {
+          unit: '赤峰大学', title: '2026年赤峰大学第二批次绿色通道引进12名博士研究生公告',
+          url: 'http://rsj.chifeng.gov.cn/cfsrsjgggs/202609/t20260916_2818294.html', position: '博士研究生（全额事业编制）', region: '内蒙古赤峰',
+          education: '博士研究生，43周岁以下', count: '12', deadline: '', tags: '高校,人才引进,博士', status: '待核对',
+          note: '赤峰市人社局官网原文；全年开放；咨询0476-8300095'
+        },
+        {
+          unit: '通辽职业学院', title: '通辽职业学院2026年绿色通道高层次人才引进10名公告',
+          url: 'https://www.tlsdj.cn/html/1/150/172/154/2261.html', position: '博士研究生（事业编制）', region: '内蒙古通辽',
+          education: '博士研究生（留学需QS前500）', count: '10', deadline: '2027-08-19', tags: '高校,人才引进,博士', status: '待核对',
+          note: '通辽党建网原文；一次性税后安置费30万+科研启动经费5-20万+人才公寓；最低服务5年'
+        },
+        {
+          unit: '内蒙古农业大学', title: '内蒙古农业大学2026年下半年人才引进150名公告',
+          url: 'https://rsc.imau.edu.cn/info/1003/9252.htm', position: '人才引进150人（博士/高层次）', region: '内蒙古呼和浩特',
+          education: '博士研究生（青年拔尖≤40岁，正高≤45岁）', count: '150', deadline: '', tags: '高校,人才引进,博士', status: '待核对',
+          note: '学校人事处官网原文；报名系统 zp.imau.edu.cn；纳入事业编制，首聘期5年'
+        },
+        {
+          unit: '呼和浩特职业技术大学', title: '呼和浩特职业技术大学2027年第一批人才引进50名公告',
+          url: 'http://www.hhpta.org.cn/shiyedanwei/20261026211844.asp', position: '管理岗/辅导员/专任教师（50名）', region: '内蒙古呼和浩特',
+          education: '本科及以上/博士（岗位不同）', count: '50', deadline: '2027-05-20', tags: '高校,人才引进', status: '待核对',
+          note: '呼和浩特市人事考试信息网原文；管理岗等11月24日截止，博士岗位报名至2027年5月20日'
+        },
+        {
+          unit: '中国农业科学院草原研究所', title: '中国农业科学院草原研究所2026年度高层次人才招聘4人公告',
+          url: 'https://gri.caas.cn/sylm/zpxx/914d7d16330a4c2682d1fe13cf76d66b.htm', position: '高层次人才（4岗4人）', region: '内蒙古呼和浩特',
+          education: '博士研究生（海外需3年科研经历）', count: '4', deadline: '2026-12-31', tags: '科研机构,人才引进,博士', status: '待核对',
+          note: '草原所官网原文；报名截止12月31日；电子邮件报名；国家级科研机构，首个聘期5年'
+        },
+        {
+          unit: '皖南医科大学第一附属医院', title: '皖南医科大学第一附属医院（弋矶山医院）2026年度公开招聘高层次人才公告',
+          url: 'https://hrss.ah.gov.cn/content/article/80790224', position: '高层次人才（18人）', region: '安徽芜湖',
+          education: '岗位所需专业学历学位', count: '18', deadline: '', tags: '医院,人才引进,高层次', status: '待核对',
+          note: '发布于安徽省人社厅；报名起止时间详见原公告'
+        },
+        {
+          unit: '蚌埠市卫健委', title: '2026安徽蚌埠市卫健委委属医院招聘编外卫生专业技术人员18人公告',
+          url: 'https://wjw.bengbu.gov.cn/xwdt/tzgg/141117376.html', position: '编外卫生专业技术人员', region: '安徽蚌埠',
+          education: '本科及以上', count: '18', deadline: '2026-12-07', tags: '医院,卫生,编外', status: '待核对',
+          note: '报名12月1日9:00—12月7日17:00；蚌埠人事考试网上服务大厅 bbrsksfwdt.cn；限报1岗'
+        },
+        {
+          unit: '灵璧县中医医院', title: '2026安徽宿州市灵璧县中医医院招聘专业技术人员8人公告',
+          url: 'https://www.lingbi.gov.cn/', position: '医师/中药师/护理', region: '安徽宿州',
+          education: '普通高校毕业生', count: '8', deadline: '2026-12-01', tags: '医院,卫生', status: '已放弃',
+          note: '报名11月24日8:00—12月1日18:00；报名网站 lingbi.pzhl.net；已截止'
+        },
+        {
+          unit: '盐城市卫生健康委员会', title: '2027江苏省盐城市卫健委直属事业单位招聘107名优秀青年人才公告',
+          url: 'https://wsj.yancheng.gov.cn/art/2026/11/13/art_2440_4467905.html', position: '专业技术岗位（硕博，16单位16岗）', region: '江苏盐城',
+          education: '硕士研究生及以上', count: '107', deadline: '2026-12-10', tags: '医院,卫生,应届', status: '待核对',
+          note: '报名12月1日9:00—12月10日16:00；硕士≤38岁、博士≤43岁；盐城市卫健委官网'
+        },
+        {
+          unit: '常州市人力资源和社会保障局', title: '2026年常州市武进区卫健系统公开招聘高层次人才公告（第二批）',
+          url: 'https://rsj.changzhou.gov.cn/index.php?a=show&catid=33943', position: '卫健系统高层次人才', region: '江苏常州',
+          education: '详见岗位条件', count: '', deadline: '2026-12-11', tags: '医院,卫生,高层次人才', status: '待核对',
+          note: '报名12月7日9:00—12月11日16:00；武进人力资源网报名；不设开考比例'
+        },
+        {
+          unit: '连云港市赣榆区卫生健康委员会', title: '赣榆区卫健委所属事业单位2026年第二次公开招聘编制内卫生专业技术人员公告',
+          url: 'https://www.ganyu.gov.cn/gyqzf/gsgg/content/be1110d9-e49b-46ad-8d11-3996f4c2f347.html', position: '编制内卫生专业技术人员', region: '江苏连云港',
+          education: '详见岗位条件', count: '', deadline: '2026-12-14', tags: '医院,卫生,事业编制', status: '待核对',
+          note: '报名11月30日9:00—12月14日16:00；缴费截止12月17日12:00；网址 222.189.10.7:8082'
+        },
+        {
+          unit: '仪征市人社局 / 卫健委', title: '2026年仪征市卫生健康系统事业单位公开招聘高层次人才岗位空缺公告（一）',
+          url: 'https://yizheng.yangzhou.gov.cn/zfxxgk/yqxzbmxxgkml/zfbm/swjw/fdzdgknr/tzgg/art/2026/art_65dfd54a461f47479e6b18a344c23d2f.html',
+          position: '高层次卫生人才（岗位空缺）', region: '江苏仪征', education: '详见岗位要求', count: '', deadline: '2026-12-31',
+          tags: '医院,卫生,人才引进', status: '待核对', note: '未招满岗位继续接受报名至12月31日，招满即止；材料发指定邮箱'
+        },
+        {
+          unit: '宿迁市宿豫区教育局', title: '2026宿迁市宿豫区教育系统招聘26名教育人才公告',
+          url: 'https://www.suyu.gov.cn/syqjyj/zcwj/202611/aafb761f74f44c4ea84a7742e9fec1b1.shtml', position: '教育人才（2027届硕士及以上）', region: '江苏宿迁',
+          education: '2027年毕业的硕士研究生及以上', count: '26', deadline: '2026-12-08', tags: '教师,事业单位', status: '待核对',
+          note: '报名11月24日—12月8日16:00；缴费截止12月10日18:00；宿豫区政府官网'
+        },
+        {
+          unit: '东海县卫生健康委员会', title: '东海县卫健委所属事业单位2026年公开招聘劳动合同制工作人员公告',
+          url: 'http://www.jsdh.gov.cn/dhxzf/gsgg/content/604fcd1a-63cf-448e-ac76-106be536f66a.html', position: '劳动合同制工作人员', region: '江苏连云港',
+          education: '专科及以上（技工院校高级工班可按专科报名）', count: '', deadline: '', tags: '医院,卫生,编外', status: '待核对',
+          note: '全部岗位无户籍限制；报名起止时间详见原公告'
+        },
+        {
+          unit: '温州市人力资源和社会保障局', title: '2026年下半年温州市市级事业单位面向社会公开招聘幼儿教师公告',
+          url: 'https://hrss.wenzhou.gov.cn/col/col1330496/art/2026/art_23a0a2a53f6a4cff8a584d4cf6072b55.html',
+          position: '幼儿教师', region: '浙江温州', education: '详见岗位条件', count: '', deadline: '2026-12-04',
+          tags: '教师,事业单位', status: '待核对', note: '报名11月30日8:30—12月4日17:30；浙江省通用招聘网报平台 qssy.zjks.com'
+        },
+        {
+          unit: '平湖市卫生健康局', title: '平湖市卫生健康系统关于开展2027年度医疗卫生人才招聘的公告',
+          url: 'https://www.pinghu.gov.cn/col/col1229397291/art/2026/art_c50eedebac12477eb072982859a2f312.html',
+          position: '在编工作人员', region: '浙江平湖', education: '2027届毕业生（2025/2026届已取证也可报）', count: '49',
+          deadline: '', tags: '医院,卫生,事业编制', status: '待核对', note: '公开招聘在编工作人员49名；报名方式详见原公告'
+        },
+        {
+          unit: '瑞安市卫生健康局', title: '2026年下半年瑞安市医疗服务集团及部分医疗卫生单位面向社会公开招聘优秀毕业生公告',
+          url: 'https://www.ruian.gov.cn/col/col1229181511/art/2026/art_d6ef030e7dea437a8faecd7b83f0e5a6.html',
+          position: '医疗卫生岗位', region: '浙江瑞安', education: '优秀毕业生', count: '', deadline: '2026-12-01',
+          tags: '医院,卫生,应届', status: '已放弃', note: '报名11月25日—12月1日17:00已截止；浙江省卫生健康人才网 zjwjrc.com'
+        },
+        {
+          unit: '丽水市中心医院', title: '丽水市中心医院2026年引进高层次人才公告（第一批）',
+          url: 'https://www.lishui.gov.cn/col/col1229430084/zpks/art/2026/art_628f0eba1d4c455a9e3737e0e8c6f663.html',
+          position: '高层次卫技人才（博士/高级专家）', region: '浙江丽水', education: '45周岁以下，正高可放宽', count: '20',
+          deadline: '', tags: '医院,卫生,人才引进', status: '待核对', note: '计划引进20名；报名起止时间详见原公告'
+        },
+        {
+          unit: '浙江省知识产权研究与服务中心', title: '浙江省知识产权研究与服务中心公开招聘事业编制人员公告',
+          url: 'https://ziip.org.cn:4443/Portal/CommonView.aspx?ArticleID=2433&CategoryId=2', position: '事业编制专业技术岗（2岗2人）',
+          region: '浙江杭州', education: '详见岗位计划表', count: '2', deadline: '2027-01-31', tags: '事业单位,科研', status: '待核对',
+          note: '报名至2027年1月31日16:00；材料发 hr@ziip.org.cn；浙江省知识产权研究与服务中心官网'
+        },
+        {
+          unit: '浙江文学院（浙江文学馆）', title: '浙江文学院（浙江文学馆）公开招聘工作人员公告',
+          url: 'https://gkzp.zjrc.com', position: '专业技术岗位（1岗2人）',
+          region: '浙江杭州', education: '详见岗位', count: '2', deadline: '2026-12-18', tags: '事业单位,文化', status: '待核对',
+          note: '报名至12月18日16:00；网上报名系统 gkzp.zjrc.com（浙江省人才市场）；公益一类事业单位'
+        },
+        {
+          unit: '杭州市卫生健康委员会', title: '杭州市卫健委所属事业单位2026年公开招聘高层次人才公告（16家单位138人）',
+          url: 'https://hznews.hangzhou.com.cn/chengshi/content/2026-10/30/content_9360893_0.htm', position: '高层次人才',
+          region: '浙江杭州', education: '详见岗位表', count: '138', deadline: '2026-12-31', tags: '医院,卫生,人才引进', status: '待核对',
+          note: '不设开考比例岗位报名至12月31日17时；其余岗位分11月15日/11月30日/12月15日三个节点；来源为杭州网'
+        },
+        {
+          unit: '山东中医药大学第二附属医院', title: '山东中医药大学第二附属医院2026年公开招聘人员公告',
+          url: 'https://hrss.shandong.gov.cn/articles/ch00232/202606/ae0c9423-3e42-498f-808e-9ca9b370c4b4.shtml',
+          position: '长期招聘岗位', region: '山东济南', education: '详见岗位汇总表', count: '', deadline: '2026-12-31',
+          tags: '医院,卫生,事业单位', status: '待核对', note: '长期招聘，岗位招满即止，未招满岗位报名有效期至12月31日；报名 baokao.jnrtbk.com'
+        },
+        {
+          unit: '东昌府区教育和体育局', title: '2026年东昌府区教育事业单位公开招聘工作人员简章',
+          url: 'http://www.dongchangfu.gov.cn/site_dcfqjytyjf/channel_kf_dcfqjytyjf_64e5bfc7a1bb1cc664ffd3a1/doc_6b0fe909dac402c261d49a2d.html',
+          position: '教育事业单位工作人员', region: '山东聊城', education: '详见岗位附件', count: '', deadline: '2026-12-11',
+          tags: '教师,事业单位', status: '待核对', note: '报名12月7日9:00—12月11日16:00；东昌府区人民政府网报名'
+        },
+        {
+          unit: '山东第一医科大学附属消化病医院', title: '2026年山东第一医科大学附属消化病医院公开招聘高级专业技术岗位工作人员公告',
+          url: 'https://sydxhbyy.com/?news_55/1090.html', position: '高级专业技术岗位', region: '山东济宁',
+          education: '详见岗位汇总表', count: '', deadline: '2026-12-10', tags: '医院,卫生,事业单位', status: '待核对',
+          note: '报名12月3日9:00—12月10日17:00；报名系统 qzpta39.chinasyks.org.cn；医院官网'
+        },
+        {
+          unit: '山东第一医科大学第二附属医院', title: '山东第一医科大学第二附属医院2026年公开招聘博士研究生工作人员公告',
+          url: 'https://personnel.sdfmu.edu.cn/info/1026/6051.htm', position: '博士研究生工作人员', region: '山东泰安',
+          education: '博士研究生', count: '', deadline: '2026-12-31', tags: '医院,卫生,博士', status: '待核对',
+          note: '报名至12月31日；材料压缩包发 efyzzb@126.com，主题为姓名+应聘岗位名称'
+        },
+        {
+          unit: '山东医学高等专科学校', title: '山东医学高等专科学校2026年第二批公开招聘博士人员公告',
+          url: 'https://www.sdmc.edu.cn/info/1045/17878.htm', position: '博士（中级专业技术岗）', region: '山东临沂',
+          education: '博士研究生，45周岁以下', count: '3', deadline: '', tags: '高校,博士,事业单位', status: '待核对',
+          note: '自公告发布之日起报名，招满即止，未招满岗位报名有效期至2026年底；山东医专官网'
+        },
+        {
+          unit: '山东第一医科大学附属省立医院', title: '山东省立医院2026年公开招聘高级岗位（第二批）人员公告',
+          url: 'https://qlyxyqcql.sdu.edu.cn/info/1006/2049.htm', position: '高级岗位（正高1、副高3）', region: '山东济南',
+          education: '正高55周岁以下/副高50周岁以下', count: '4', deadline: '', tags: '医院,卫生,事业单位', status: '待核对',
+          note: '报名起止时间详见原公告'
+        },
+        {
+          unit: '四川省人力资源和社会保障厅', title: '四川省2026年下半年事业单位公开招聘公告（35家省级部门+21个市州，10878人）',
+          url: 'https://www.scpta.com.cn/', position: '综合类/教育类/卫生类岗位', region: '四川',
+          education: '2027年7月31日前取得相应学历学位', count: '10878', deadline: '2026-11-27', tags: '事业单位,编制', status: '已放弃',
+          note: '报名11月20日—11月27日已截止；笔试12月26—27日；报名网站 scpta.com.cn'
+        },
+        {
+          unit: '成都市人力资源和社会保障局', title: '四川省成都市事业单位2026年下半年公开招聘工作人员的公告（3394人）',
+          url: 'https://www.scpta.com.cn/', position: '事业单位岗位（编制内）', region: '四川成都',
+          education: '详见岗位条件', count: '3394', deadline: '2026-11-27', tags: '事业单位,编制', status: '已放弃',
+          note: '报名11月20日—11月27日已截止；笔试12月26—27日；四川省人事考试网 scpta.com.cn'
+        },
+        {
+          unit: '宜宾市人力资源和社会保障局', title: '宜宾市事业单位2026年下半年公开招聘公告（482人）',
+          url: 'https://www.yibinrm.cn/cms/a/145727440/content', position: '综合/教育/卫生类岗位', region: '四川宜宾',
+          education: '2027年7月31日前取得相应学历学位', count: '482', deadline: '2026-11-27', tags: '事业单位,编制', status: '已放弃', note: '报名已截止；笔试12月26—27日'
+        },
+        {
+          unit: '泸州市人社局 / 教体局 / 卫健委', title: '2026年下半年泸州市部分事业单位公开考试招聘工作人员公告（210人）',
+          url: 'https://www.scpta.com.cn/front/News/info/db68f8d7ec7a48e494e8cd5a6273712d', position: '事业单位编制岗位', region: '四川泸州',
+          education: '2027年7月31日前取得相应学历学位', count: '210', deadline: '2026-11-27', tags: '事业单位,编制', status: '已放弃',
+          note: '报名11月20日—11月27日已截止；笔试12月26—27日；四川人事考试网'
+        },
+        {
+          unit: '成都市温江区人民政府', title: '成都市温江区所属事业单位2026年下半年公开招聘工作人员的公告',
+          url: 'https://www.scpta.com.cn/front/News/info/e24d55bfbf6b49898b59a925b61b7d86', position: '事业单位岗位',
+          region: '四川成都', education: '详见岗位条件', count: '', deadline: '2026-11-27', tags: '事业单位,编制', status: '已放弃', note: '报名已截止'
+        },
+        {
+          unit: '成都市郫都区人民政府', title: '成都市郫都区2026年下半年面向社会公开招聘事业单位工作人员公告（39人）',
+          url: 'https://www.scpta.com.cn/front/News/info/0d0aae036bc54a47bbeb3d4271431dd9', position: '编制内事业单位工作人员', region: '四川成都',
+          education: '2027年7月31日前取得相应学历学位', count: '39', deadline: '2026-11-27', tags: '事业单位,编制', status: '已放弃',
+          note: '报名11月20日—11月27日已截止；笔试12月26—27日；四川人事考试网'
+        },
+        {
+          unit: '四川省卫生健康委员会', title: '四川省卫健委所属事业单位2026年下半年公开考试招聘工作人员公告（30人）',
+          url: 'https://www.scpta.com.cn/front/News/info/07b4e821947a43dbbf5617df253f06b2', position: '卫健系统事业单位岗位',
+          region: '四川', education: '2027年7月31日前取得相应学历学位', count: '30', deadline: '2026-11-27', tags: '医院,卫生,编制', status: '已放弃', note: '报名已截止'
+        },
+        {
+          unit: '沧州市卫生健康委员会', title: '2026年沧州市区四家医院选聘高层次人才237人公告',
+          url: 'https://wsjkw.cangzhou.gov.cn/wjw/c120173/202512/b98ac32f810f4eaa88686fb8320e9acd.shtml', position: '高层次人才（博士/硕士）', region: '河北沧州',
+          education: '博士≤43岁/硕士≤38岁（2026年8月底前毕业）', count: '237', deadline: '2026-12-26', tags: '医院,卫生,人才引进', status: '待核对',
+          note: '沧州市政府官网（中心医院公告）；中西医结合50人、妇幼12人、三院5人、中心医院170人；报名12月22日—12月26日'
+        },
+        {
+          unit: '河北水利电力学院', title: '2026年河北水利电力学院公开招聘16名工作人员公告',
+          url: 'https://renshi.hbwe.edu.cn/', position: '工作人员（博士，16名）', region: '河北沧州',
+          education: '博士研究生，38周岁以下', count: '16', deadline: '2026-12-07', tags: '高校,事业单位,博士', status: '待核对',
+          note: '邮箱报名 hbwerszp@hbwe.edu.cn，报名截至12月7日17:00；发布渠道河北人社网及学院人事处官网'
+        },
+        {
+          unit: '安国市卫生健康局', title: '2026年保定安国市医院招聘聘用人员25名公告',
+          url: 'https://www.fenbi.com/page/fenxiaozhaokaodetail/22/947/470768780343296', position: '聘用人员（17个岗位）', region: '河北保定',
+          education: '专科及以上', count: '25', deadline: '2026-12-04', tags: '医院,卫生,编外', status: '待核对',
+          note: '官方发布渠道为安国卫健微信公众号；报名11月30日9:00—12月4日17:00；网址 120.211.69.217:8041；笔试12月12日'
+        },
+        {
+          unit: '清河县人民政府', title: '2026年河北清河县公开招聘25名工作人员公告',
+          url: 'https://www.qinghexian.gov.cn/news/12456.cshtml', position: '社区工作者（A岗12/B岗13，不列编制）', region: '河北邢台',
+          education: '本科及以上（持社工证可放宽）', count: '25', deadline: '2026-12-07', tags: '基层岗位,社区工作者', status: '待核对',
+          note: '清河县政府官网原文；限清河户籍，18-38岁；报名12月1日—12月7日；网址 xtqhsg.kpta.cn/entry/294'
+        },
+        {
+          unit: '河北大学附属医院', title: '河北大学附属医院2026年公开招聘临床医师、医技、药师工作人员公告',
+          url: 'http://www.hbdxfy.com/news/show.aspx?cid=9917&lmid=101', position: '临床医师/医技/药师', region: '河北保定',
+          education: '详见岗位条件', count: '', deadline: '2026-12-09', tags: '医院,卫生,事业单位', status: '待核对',
+          note: '现场报名12月8日—12月9日8:30—11:30、14:00—17:00；保定市莲池区裕华东路140号'
+        },
+        {
+          unit: '辽宁省人力资源和社会保障厅', title: '2026年辽宁省事业单位面向塔城籍少数民族高校毕业生公开招聘事业编制工作人员公告',
+          url: 'https://www.xjtc.gov.cn/zfxxgk/xxgkzl/tcdqhsjg/tcdqhzgszzjg1/rlzyhshbzj/gksx11/rsrc/content_6633', position: '事业编制工作人员', region: '辽宁/新疆塔城',
+          education: '按毕业证专业对应岗位', count: '', deadline: '2026-12-08', tags: '事业单位,编制', status: '待核对',
+          note: '报名12月2日10:00—12月8日18:00；报名系统 lnzp2026.zhaopin.com；每人限报1岗'
+        },
+        {
+          unit: '鲁迅美术学院', title: '鲁迅美术学院2026年公开招聘工作人员14人公告',
+          url: 'https://www.lumei.edu.cn/info/1193/66555.htm', position: '高层次人才', region: '辽宁沈阳',
+          education: '2026/2027年应届毕业生及社会人员', count: '14', deadline: '2026-12-31', tags: '高校,事业单位,人才引进', status: '待核对',
+          note: '报名11月30日—12月31日；系统 mhr.lumei.edu.cn:8443；博士/副高≤45岁、正高≤50岁；鲁迅美术学院官网'
+        },
+        {
+          unit: '辽宁建筑职业学院', title: '辽宁建筑职业学院2026年公开招聘4人公告',
+          url: 'https://liaoning.nen.com.cn/network/liaoningnews/lnnewsjingji/2026/12/02/982547855883376040.shtml', position: '工作人员', region: '辽宁辽阳',
+          education: '2026年应届毕业生及社会人员', count: '4', deadline: '2026-12-07', tags: '高校,事业单位', status: '待核对',
+          note: '报名12月1日—12月7日；邮箱 Lnjzzyxyrsc2025@163.com；来源为东北新闻网'
+        },
+        {
+          unit: '锦州师范高等专科学校', title: '锦州师范高等专科学校2026年面向社会公开招聘高层次人才公告',
+          url: 'https://jyj.jz.gov.cn/info/1056/19662.htm', position: '高层次人才（博士）', region: '辽宁锦州',
+          education: '2026年应届博士研究生及社会人员，40周岁以下', count: '', deadline: '', tags: '高校,人才引进,博士', status: '待核对',
+          note: '应届博士需2026年12月1日前取得双证；报名起止时间详见原公告'
+        },
+        {
+          unit: '泰和县教育体育局 / 卫生健康局', title: '2026年泰和县教育卫生事业单位引进高层次人才公告',
+          url: 'https://www.jian.gov.cn/news-show-105499.html', position: '教育/卫生高层次人才', region: '江西吉安',
+          education: '博士/副高及以上学科带头人', count: '', deadline: '2026-12-31', tags: '教师,医院,人才引进', status: '待核对',
+          note: '报名截至12月31日，每月组织面试；邮箱 thjyjrsg@163.com（教育）；详见原公告'
+        },
+        {
+          unit: '弋阳县人民医院', title: '2026江西上饶弋阳县总医院人民医院院区面向社会招聘7名医师公告',
+          url: 'https://www.zgsydw.com/jiangxi/20261127/1684723_1.html', position: '医师（7名）', region: '江西上饶',
+          education: '需执业证/资格证，研究生及住培人员需规培合格证', count: '7', deadline: '2026-12-10', tags: '医院,卫生', status: '待核对',
+          note: '官方发布渠道为弋阳县总医院人民医院院区微信公众号；报名11月27日—12月10日工作日；邮箱 yyrmyyrsk@163.com'
+        },
+        {
+          unit: '江西中医药大学第二附属医院', title: '江西中医药大学第二附属医院2026年高层次人才招聘公告（29）',
+          url: 'https://rst.jiangxi.gov.cn/jxsrlzyhshbzt/col/col85520/content/content_2033834429398900736.html', position: '博士（4名）', region: '江西南昌',
+          education: '博士研究生', count: '4', deadline: '', tags: '医院,卫生,人才引进,博士', status: '待核对',
+          note: '发布于江西省人社厅；报名起止时间详见原公告'
+        },
+        {
+          unit: '黑龙江中医药大学附属第一医院', title: '黑龙江中医药大学附属第一医院2026年下半年公开招聘工作人员（人事代理）公告',
+          url: 'https://www.hljzy.org.cn/article-63-5948.html', position: '人事代理岗位', region: '黑龙江哈尔滨',
+          education: '博士/中级可放宽至40岁，副高45岁', count: '', deadline: '2026-12-09', tags: '医院,卫生,编外', status: '待核对',
+          note: '报名12月1日9时—12月9日12时；英才考试网 ycksw.net；每人限报1岗'
+        },
+        {
+          unit: '牡丹江医科大学附属红旗医院', title: '2026黑龙江牡丹江医科大学附属红旗医院招聘人事代理人员23人公告',
+          url: 'https://www.mdjmu.cn/info/1016/8314.htm', position: '人事代理人员', region: '黑龙江牡丹江',
+          education: '本科30岁/硕士38岁以下', count: '23', deadline: '2026-12-10', tags: '医院,卫生,编外', status: '待核对',
+          note: '报名11月30日9时—12月10日16时；系统 gkzp.mdjmu.cn:8898；牡丹江医科大学官网'
+        },
+        {
+          unit: '齐齐哈尔医学院', title: '2026下半年黑龙江齐齐哈尔医学院及直属单位长期招聘编制内工作人员公告',
+          url: 'https://www.qmu.edu.cn/2026/0716/c719a209455/page.htm', position: '编制内工作人员（长期招聘）', region: '黑龙江齐齐哈尔',
+          education: '18-40周岁（详见岗位条件）', count: '113', deadline: '2026-12-20', tags: '高校,事业单位,编制', status: '待核对',
+          note: '报名截至12月20日；邮箱 Qyrsk@qmu.edu.cn；每人限报1岗；齐齐哈尔医学院官网'
+        },
+        {
+          unit: '延安大学附属医院', title: '延安大学附属医院2026年公开招聘临床医学专任教师公告',
+          url: 'https://yau.edu.cn/info/1117/384257.htm', position: '临床医学专任教师（15人）', region: '陕西延安',
+          education: '博士研究生', count: '15', deadline: '2026-12-31', tags: '医院,教师,博士,事业编制', status: '待核对',
+          note: '校编院用，纳入学校事业编制；有安家费、科研启动费；截止12月31日；邮箱报名；延安大学官网'
+        },
+        {
+          unit: '陕西师范大学附属中学等3校', title: '陕西师范大学附属中学、西安太白学校、西安崇是中学2026年教师招聘公告',
+          url: 'https://www.sdfz.com.cn/views/4286', position: '语文/数学/英语/物理学科骨干教师（4名）', region: '陕西西安',
+          education: '本科及以上，需省级教学名师/学科带头人/正高职称', count: '4', deadline: '', tags: '教师,高校', status: '待核对',
+          note: '陕师大附中官网原文；原则≤45岁；合同管理，考核通过可转事业编制；咨询029-85365056'
+        },
+        {
+          unit: '遵义市人力资源和社会保障局', title: '遵义市2026年专项招聘公费教育师范生和优师计划毕业生公告',
+          url: 'https://rsj.zunyi.gov.cn/gzdt/tzgs/202612/t20261201_91159242.html', position: '中小学教师（180个岗位）', region: '贵州遵义',
+          education: '2027届公费师范生/优师计划毕业生', count: '232', deadline: '2026-12-11', tags: '教师,事业单位,编制', status: '待核对',
+          note: '报名12月7日—12月11日；年龄18至38周岁；招聘232人；遵义市政府官网'
+        },
+        {
+          unit: '遵义市人力资源和社会保障局', title: '遵义市2026年专项招聘大学生乡村医生公告',
+          url: 'https://rsj.zunyi.gov.cn/gzdt/tzgs/202612/t20261201_91159370.html', position: '大学生乡村医生', region: '贵州遵义',
+          education: '详见岗位条件', count: '', deadline: '', tags: '医院,卫生,基层岗位', status: '待核对',
+          note: '发布于遵义市政府网；截至12月10日相关服务期/签约状态限制；报名方式详见原公告'
+        },
+        {
+          unit: '贵州中医药大学第二附属医院', title: '贵州中医药大学第二附属医院2026年高层次人才引才工作方案',
+          url: 'https://rst.guizhou.gov.cn/zwgk/zdlyxx/sydwgkzp/202604/t20260420_90023649.html', position: '高层次人才（42名）', region: '贵州贵阳',
+          education: '博士（40周岁以下）', count: '42', deadline: '2026-12-31', tags: '医院,卫生,人才引进', status: '待核对',
+          note: '引才有效期至12月31日17:00；邮箱 zyefyrsk@163.com；提供事业编制、住房补贴、人才津贴'
+        },
+        {
+          unit: '云南大学附属医院', title: '2026年云南大学附属医院公开招聘高层次人才公告',
+          url: 'https://hrss.yn.gov.cn/gsgg/sydwgkzp/gg/202608/t20260819_4367058.html', position: '高层次专技岗', region: '云南昆明',
+          education: '详见岗位条件', count: '', deadline: '2026-12-31', tags: '医院,卫生,人才引进', status: '待核对',
+          note: '报名截至12月31日，岗位未招满前均可报名；邮箱 yndxfsyyzp@163.com'
+        },
+        {
+          unit: '曲靖市第二人民医院', title: '曲靖市第二人民医院2026年公开招聘劳务派遣人员81人公告',
+          url: 'https://rsj.qj.gov.cn/view/jyfw/147117.html', position: '劳务派遣人员', region: '云南曲靖',
+          education: '详见岗位条件', count: '81', deadline: '', tags: '医院,卫生,编外', status: '待核对',
+          note: '市公共就业和人才服务中心招用工信息；报名方式详见原公告'
+        },
+        {
+          unit: '云南省体育医院', title: '云南省体育医院2026年编外工作人员招聘公告',
+          url: 'https://www.qgsydw.com/qgsydw/recruit/comrecruit/20261123/228194.html', position: '护士6名/运动康复治疗师2名', region: '云南昆明',
+          education: '18-38周岁（博士或中级职称可放宽）', count: '8', deadline: '2026-12-04', tags: '医院,卫生,编外', status: '待核对',
+          note: '官方渠道为云南省体育医院公众号；报名11月30日—12月4日；云南人才网 ynhr.com；劳务派遣，不纳入编制'
+        },
+        {
+          unit: '海南省眼科医院', title: '海南省眼科医院2026年考核招聘工作人员公告（第1号）',
+          url: 'https://hrss.hainan.gov.cn/hrss/sydwzp/202609/db6ebd66fb58400a8c6458fb157db506.shtml', position: '工作人员', region: '海南海口',
+          education: '详见岗位条件', count: '', deadline: '2026-12-31', tags: '医院,卫生,事业单位', status: '待核对',
+          note: '线上报名9月10日—12月31日；邮箱 hnsyk1221@163.com；分批次考核，招满即止'
+        },
+        {
+          unit: '海南省农业学校', title: '海南省农业学校2026年公开招聘事业编制人员公告（第1号）',
+          url: 'https://edu.hainan.gov.cn/edu/0400/202611/bae5375fa782472cb1bbb574df9ed3ce.shtml', position: '事业编制人员', region: '海南',
+          education: '详见岗位条件', count: '', deadline: '2026-12-09', tags: '教师,事业单位,编制', status: '待核对',
+          note: '报名12月3日9:00—12月9日17:00；网址 zpks.hnrczpw.com；周末正常报名'
+        },
+        {
+          unit: '广东省中医院海南医院', title: '广东省中医院海南医院2026年考核招聘工作人员28人公告（第1号）',
+          url: 'https://www.zmgrc.gov.cn/show-32572.html', position: '工作人员（28名）', region: '海南',
+          education: '详见岗位条件', count: '28', deadline: '', tags: '医院,卫生,事业单位', status: '待核对',
+          note: '发布于海南自贸港人才工作网；报名方式详见原公告'
+        },
+        {
+          unit: '宁夏回族自治区药品监督管理局', title: '宁夏药监局2026年自主公开招聘事业单位工作人员公告',
+          url: 'http://nxyjj.nx.gov.cn/yp/ggtg_37855/202611/t20261130_5421843.html', position: '事业单位工作人员', region: '宁夏',
+          education: '详见岗位条件', count: '1', deadline: '2026-12-21', tags: '事业单位', status: '待核对',
+          note: '报名12月11日8:30—12月21日18:00；网络报名，详见原公告附件报名表'
+        },
+        {
+          unit: '宁夏回族自治区文化和旅游厅', title: '宁夏文旅厅2026年事业单位自主公开招聘工作人员公告',
+          url: 'https://whhlyt.nx.gov.cn/zwgk/fdzdgknr/tzgg/202604/t20260421_5221990.html', position: '博士研究生岗位', region: '宁夏',
+          education: '博士研究生', count: '', deadline: '2026-12-31', tags: '事业单位,人才引进,博士', status: '待核对',
+          note: '博士岗位报名5月11日至12月31日，岗位招满为止；面试方式'
+        },
+        {
+          unit: '青海区域医疗中心', title: '青海区域医疗中心2026年度（第二批）公开招聘临聘工作人员33人公告',
+          url: 'https://www.zgsydw.com/qinghai/20261125/1683726_1.html', position: '临聘人员（33名，西安交大一附院青海医院）', region: '青海西宁',
+          education: '岗位所需专业或技能条件', count: '33', deadline: '', tags: '医院,卫生,编外', status: '待核对',
+          note: '官方渠道为青海区域医疗中心微信公众号；限青海籍；不属于编制外核定额度内人员；咨询0971-4562727'
+        },
+        {
+          unit: '青海省藏医院', title: '青海省藏医院公开招聘志愿者公告',
+          url: 'https://tibethosp.com/zhongwenban/2525.html', position: '护理志愿者2名/中藏医技师1名', region: '青海西宁',
+          education: '大专及以上（需相应资格证）', count: '3', deadline: '2026-12-08', tags: '医院,卫生,编外', status: '待核对',
+          note: '现场报名12月1日—12月8日；西宁市城中区南山东路97号行政楼四楼'
+        },
+        {
+          unit: '贵南县卫生健康局', title: '2026年贵南县卫生健康局面向社会公开招聘常规村医公告',
+          url: 'https://www.yixue99.com/2026/1127/593844.html', position: '常规村医（4名）', region: '青海海南州',
+          education: '岗位所需学历学位和专业条件', count: '4', deadline: '2026-11-27', tags: '医院,卫生,基层岗位', status: '已放弃',
+          note: '限海南州户籍、38岁以下；报名11月23日—11月27日已截止；邮箱2570210568@qq.com'
+        },
+        {
+          unit: '西藏自治区人力资源和社会保障厅', title: '西藏自治区2026年度政府部门所属事业单位急需紧缺人才引进公告',
+          url: 'https://hrss.xizang.gov.cn/xwzx/tzgg/202512/t20251229_516398.html', position: '急需紧缺人才（含拉萨中学教师等）', region: '西藏',
+          education: '硕士研究生及以上', count: '', deadline: '', tags: '事业单位,人才引进', status: '待核对',
+          note: '区教育厅拉萨中学岗位需高中教师资格证；报名起止时间详见原公告及附件1'
+        },
+        {
+          unit: '日喀则市林业和草原局', title: '日喀则市林业和草原局草原工作站公开招聘公益性岗位人员公告',
+          url: 'http://lcj.rikaze.gov.cn/news-detail.thtml?cid=731997', position: '公益性岗位', region: '西藏日喀则',
+          education: '详见岗位条件', count: '', deadline: '2026-12-12', tags: '公益性岗位,基层岗位', status: '待核对',
+          note: '现场报名11月27日—12月12日（工作日10:00-13:00、15:30-18:30）；桑珠孜区扎德西路22号'
+        },
+        {
+          unit: '拉萨市退役军人事务局', title: '拉萨市退役军人事务局公开招聘公益性岗位工作人员（驾驶员）公告',
+          url: 'https://tyjr.lasa.gov.cn/tyjr/tggs/202612/6e742618f14c4719af6bd73c63eab778.shtml', position: '公益性岗位驾驶员', region: '西藏拉萨',
+          education: '初中以上，需C1以上驾照', count: '1', deadline: '', tags: '公益性岗位,基层岗位', status: '待核对',
+          note: '需拉萨户籍、18—35周岁；报名起止时间详见原公告'
+        },
+        {
+          unit: '安徽林业职业技术学院', title: '2026年安徽林业职业技术学院教学助理和管理助理岗位招聘工作人员（第二批）4人公告',
+          url: 'https://m.sydw.huatu.com/2026/1130/2879382.html', position: '教学助理/管理助理', region: '安徽',
+          education: '详见公告', count: '4', deadline: '2026-12-06', tags: '高校,事业单位', status: '待核对',
+          note: '报名截止12月6日；来源为全国公告汇总页，请点查看详情回原公告核对'
+        },
+        {
+          unit: '白银市人力资源和社会保障局', title: '2026年甘肃白银市第二批招聘高层次和急需紧缺人才207人公告',
+          url: 'https://m.sydw.huatu.com/2026/1130/2879382.html', position: '高层次和急需紧缺人才', region: '甘肃白银',
+          education: '本科及以上（本科≤33岁/硕士≤38岁/博士≤43岁）', count: '207', deadline: '2026-12-08', tags: '人才引进,事业单位', status: '待核对',
+          note: '报名截止12月8日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '中国—东盟博览会秘书处', title: '东盟博览会秘书处2026年下半年公开招聘工作人员4人公告',
+          url: 'https://m.sydw.huatu.com/2026/1130/2879382.html', position: '工作人员', region: '广西南宁',
+          education: '详见公告', count: '4', deadline: '2026-12-10', tags: '事业单位', status: '待核对',
+          note: '报名截止12月10日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '网络空间安全学院', title: '2026年网络空间安全学院管理人员和专职辅导员招聘人员14人公告',
+          url: 'https://m.sydw.huatu.com/2026/1130/2879382.html', position: '管理人员/专职辅导员', region: '北京',
+          education: '详见公告', count: '14', deadline: '2026-12-15', tags: '高校,辅导员,事业单位', status: '待核对',
+          note: '报名截止12月15日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '秭归县人社局', title: '2026年湖北宜昌市秭归县县直事业单位公开选调工作人员12人公告',
+          url: 'https://m.sydw.huatu.com/2026/1130/2879382.html', position: '选调工作人员', region: '湖北宜昌',
+          education: '在编在岗人员', count: '12', deadline: '2026-12-08', tags: '选调,事业单位', status: '待核对',
+          note: '报名截止12月8日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '湖南科技职业学院', title: '2026年湖南科技职业学院公开招聘工作人员6人公告',
+          url: 'https://m.sydw.huatu.com/2026/1130/2879382.html', position: '工作人员', region: '湖南',
+          education: '详见公告', count: '6', deadline: '2026-12-31', tags: '高校,事业单位', status: '待核对',
+          note: '报名截止12月31日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '锦州师范高等专科学校', title: '2026年辽宁锦州师范高等专科学校面向社会公开招聘高层次人才7人公告',
+          url: 'https://m.sydw.huatu.com/2026/1130/2879382.html', position: '高层次人才', region: '辽宁锦州',
+          education: '高层次人才', count: '7', deadline: '2026-12-08', tags: '高校,人才引进', status: '待核对',
+          note: '报名截止12月8日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '锦州市人力资源和社会保障局', title: '2026年辽宁锦州市事业单位面向社会公开招聘高层次人才12人公告',
+          url: 'https://m.sydw.huatu.com/2026/1130/2879382.html', position: '高层次人才', region: '辽宁锦州',
+          education: '高层次人才', count: '12', deadline: '2026-12-08', tags: '事业单位,人才引进', status: '待核对',
+          note: '报名截止12月8日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '辽宁建筑职业学院', title: '2026年辽宁建筑职业学院面向社会公开招聘高层次和急需紧缺人才4人公告（第二批）',
+          url: 'https://m.sydw.huatu.com/2026/1130/2879382.html', position: '高层次和急需紧缺人才', region: '辽宁辽阳',
+          education: '高层次人才', count: '4', deadline: '2026-12-07', tags: '高校,人才引进', status: '待核对',
+          note: '报名截止12月7日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '淄博市卫生健康委员会', title: '2026年山东淄博市市属卫生健康系统事业单位招聘（第二批）高层次人才3人公告',
+          url: 'https://m.sydw.huatu.com/2026/1130/2879382.html', position: '高层次人才', region: '山东淄博',
+          education: '高层次人才', count: '3', deadline: '2026-12-18', tags: '医院,卫生,人才引进', status: '待核对',
+          note: '报名截止12月18日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '山西省心血管病医院', title: '2026年山西省心血管病医院招聘急需紧缺高层次人才2人公告（第二批）',
+          url: 'https://m.sydw.huatu.com/2026/1130/2879382.html', position: '高层次人才', region: '山西太原',
+          education: '高层次人才', count: '2', deadline: '2026-12-21', tags: '医院,卫生,人才引进', status: '待核对',
+          note: '报名截止12月21日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '山西中医药大学附属医院', title: '2026年山西中医药大学附属医院招聘急需紧缺高层次人才9人公告（第二批）',
+          url: 'https://m.sydw.huatu.com/2026/1130/2879382.html', position: '高层次人才', region: '山西太原',
+          education: '高层次人才', count: '9', deadline: '2026-12-21', tags: '医院,卫生,人才引进', status: '待核对',
+          note: '报名截止12月21日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '山西医科大学第一医院', title: '2026年山西医科大学第一医院招聘急需紧缺高层次人才9人公告',
+          url: 'https://m.sydw.huatu.com/2026/1130/2879382.html', position: '高层次人才', region: '山西太原',
+          education: '高层次人才', count: '9', deadline: '2026-12-21', tags: '医院,卫生,人才引进', status: '待核对',
+          note: '报名截止12月21日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '广东省公安厅', title: '2026年广东省公安厅第二批公开招聘警务辅助人员180人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '警务辅助人员', region: '广东',
+          education: '详见公告', count: '180', deadline: '2026-12-07', tags: '辅警,基层岗位', status: '待核对',
+          note: '报名截止12月7日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '广西中医药大学', title: '广西中医药大学2026年第二次公开招聘事业编制工作人员7人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '事业编制工作人员', region: '广西南宁',
+          education: '详见公告', count: '7', deadline: '2026-12-04', tags: '高校,事业单位,编制', status: '待核对',
+          note: '报名截止12月4日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '广西医科大学第一附属医院', title: '广西医科大学第一附属医院2026年公开招聘高层次人才51人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '高层次人才', region: '广西南宁',
+          education: '高层次人才', count: '51', deadline: '2026-12-04', tags: '医院,卫生,人才引进', status: '待核对',
+          note: '报名截止12月4日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '中国金融电子化集团有限公司', title: '中国金融电子化集团有限公司所属单位2027年度社会招聘14人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '社会招聘岗位', region: '北京',
+          education: '详见公告', count: '14', deadline: '2026-12-14', tags: '国企,社招', status: '待核对',
+          note: '报名截止12月14日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '中国金融电子化集团有限公司', title: '中国金融电子化集团有限公司及所属单位2027年度校园招聘16人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '校园招聘岗位', region: '北京',
+          education: '2027届应届毕业生', count: '16', deadline: '2026-12-14', tags: '国企,校招,应届', status: '待核对',
+          note: '报名截止12月14日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '中国标准化研究院', title: '中国标准化研究院2026年下半年公开招聘事业编制工作人员5人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '事业编制工作人员', region: '北京',
+          education: '详见公告', count: '5', deadline: '2026-12-07', tags: '科研机构,事业单位,编制', status: '待核对',
+          note: '报名截止12月7日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '海南省药品监督管理局', title: '2026年海南省药品监督管理局直属单位公开考核招聘事业编制人员1人公告（第1号）',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '事业编制人员', region: '海南',
+          education: '详见公告', count: '1', deadline: '2026-12-11', tags: '事业单位,编制', status: '待核对',
+          note: '报名截止12月11日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '岳麓山工业创新中心', title: '岳麓山工业创新中心2026年公开招聘工作人员50人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '工作人员', region: '湖南长沙',
+          education: '详见公告', count: '50', deadline: '2026-12-31', tags: '科研机构,事业单位', status: '待核对',
+          note: '报名截止12月31日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '湖南财政经济学院', title: '湖南财政经济学院2026年第二批公开招聘专任教师36人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '专任教师', region: '湖南长沙',
+          education: '详见公告', count: '36', deadline: '2026-12-31', tags: '高校,教师,事业单位', status: '待核对',
+          note: '报名截止12月31日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '南华大学附属第二医院', title: '2026年湖南南华大学附属第二医院公开招聘工作人员51人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '工作人员', region: '湖南衡阳',
+          education: '详见公告', count: '51', deadline: '2026-12-31', tags: '医院,卫生,事业单位', status: '待核对',
+          note: '报名截止12月31日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '吉林省人力资源和社会保障厅', title: '2026年吉林省事业单位岗位专招日喀则籍高校毕业生202人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '事业单位岗位', region: '吉林',
+          education: '日喀则籍高校毕业生', count: '202', deadline: '2026-11-30', tags: '事业单位,应届', status: '已放弃',
+          note: '报名已于11月30日截止；来源为全国公告汇总页'
+        },
+        {
+          unit: '吉林省人社厅', title: '2026年吉林省省直事业单位公开招聘工作人员33人公告（15号）',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '省直事业单位岗位', region: '吉林',
+          education: '详见公告', count: '33', deadline: '2026-12-04', tags: '事业单位', status: '待核对',
+          note: '报名截止12月4日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '鞍山市教育局', title: '辽宁鞍山市教育局面向2027届毕业生校园招聘工作人员130人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '教师（校园招聘）', region: '辽宁鞍山',
+          education: '2027届毕业生', count: '130', deadline: '2026-12-04', tags: '教师,校招,应届', status: '待核对',
+          note: '报名截止12月4日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '山东省粮油检测中心', title: '2026年山东省粮油检测中心公开招聘工作人员1人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '工作人员', region: '山东',
+          education: '详见公告', count: '1', deadline: '2026-12-04', tags: '事业单位', status: '待核对',
+          note: '报名截止12月4日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '聊城市文化和旅游局', title: '2026年山东聊城市文化和旅游局所属事业单位公开招聘工作人员4人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '事业单位工作人员', region: '山东聊城',
+          education: '详见公告', count: '4', deadline: '2026-12-11', tags: '事业单位', status: '待核对',
+          note: '报名截止12月11日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '延安市人力资源和社会保障局', title: '2027年陕西延安市事业单位校园招聘高层次人才和紧缺特殊人才291人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '高层次/紧缺特殊人才', region: '陕西延安',
+          education: '高层次人才', count: '291', deadline: '2026-12-18', tags: '事业单位,人才引进,校招', status: '待核对',
+          note: '报名截止12月18日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '天津市西青区教育局', title: '2027年天津市西青区教育系统公开招聘工作人员83人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '教师', region: '天津',
+          education: '2027届毕业生', count: '83', deadline: '2026-12-03', tags: '教师,事业单位,应届', status: '待核对',
+          note: '报名截止12月3日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '天津市第一中学（华苑校区）', title: '2027年天津市第一中学（华苑校区）公开招聘工作人员10人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '教师/工作人员', region: '天津',
+          education: '2027届毕业生', count: '10', deadline: '2026-12-03', tags: '教师,事业单位,应届', status: '已放弃',
+          note: '报名12月3日已截止；来源为全国公告汇总页'
+        },
+        {
+          unit: '天津市滨海新区卫生健康委员会', title: '2027年天津市事业单位第一批集中招聘工作人员73人公告（滨海新区卫健委）',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '卫生健康岗位', region: '天津',
+          education: '详见公告', count: '73', deadline: '2026-12-07', tags: '医院,卫生,事业单位', status: '待核对',
+          note: '报名截止12月7日；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '天津市人力资源和社会保障局', title: '2027年天津市事业单位第一批集中招聘工作人员1699人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '事业单位岗位（全市集中）', region: '天津',
+          education: '详见岗位表', count: '1699', deadline: '2026-12-07', tags: '事业单位', status: '待核对',
+          note: '报名截止12月7日；全市第一批集中招聘1699人；来源为全国公告汇总页，请回原公告核对'
+        },
+        {
+          unit: '新疆政法学院', title: '新疆政法学院2026年度面向高校毕业生公开招聘事业单位工作人员59人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '事业单位工作人员', region: '新疆',
+          education: '高校毕业生', count: '59', deadline: '2026-11-29', tags: '高校,事业单位,应届', status: '已放弃',
+          note: '报名已于11月29日截止；来源为全国公告汇总页'
+        },
+        {
+          unit: '哈密市人力资源和社会保障局', title: '2026年新疆哈密市公开招聘急需紧缺人才101人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '急需紧缺人才', region: '新疆哈密',
+          education: '详见公告', count: '101', deadline: '2026-11-30', tags: '人才引进', status: '已放弃',
+          note: '报名已于11月30日截止；来源为全国公告汇总页'
+        },
+        {
+          unit: '石河子职业技术大学', title: '2026年新疆石河子职业技术大学面向高校毕业生公开招聘工作人员38人公告',
+          url: 'https://m.sydw.huatu.com/2026/1126/2879119.html', position: '工作人员', region: '新疆石河子',
+          education: '高校毕业生', count: '38', deadline: '2026-12-10', tags: '高校,事业单位,应届', status: '待核对',
+          note: '报名截止12月10日；来源为全国公告汇总页，请回原公告核对'
+        }
+      ];
+      return raw.map(function (item, index) {
+        return Object.assign({ id: uid(), createdAt: base - index * 1000 }, item);
+      });
+    }
+
+    // 公告数据每次都从页面代码读取（定时任务更新代码即可生效）；
+    // 用户手动标记的状态单独存 STATE_KEY，按 id 映射，更新数据不会冲掉标记。
+    function loadUserState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    let userState = loadUserState();
+
+    function loadJobs() {
+      const list = seedJobsV3();
+      list.forEach(function (j) {
+        if (userState[j.id]) j.status = userState[j.id];
+      });
+      return list;
+    }
+
+    let jobs = loadJobs();
+
+    function saveUserState() {
+      localStorage.setItem(STATE_KEY, JSON.stringify(userState));
+    }
+
+    function esc(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function safeUrl(value) {
+      try {
+        const parsed = new URL(String(value));
+        return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function daysUntil(dateStr) {
+      if (!dateStr) return null;
+      const target = new Date(dateStr + 'T23:59:59');
+      if (isNaN(target.getTime())) return null;
+      return Math.ceil((target.getTime() - Date.now()) / 86400000);
+    }
+
+    /* ================= 参考图中的派生字段 ================= */
+    const CATEGORIES = [
+      { key: 'civil', label: '公务员/选调' },
+      { key: 'college', label: '高校/高职' },
+      { key: 'teacher', label: '中小学教师' },
+      { key: 'medical', label: '医疗/医院' },
+      { key: 'soe', label: '央企国企' },
+      { key: 'talent', label: '人才引进' },
+      { key: 'basic', label: '基层/编外' },
+      { key: 'public', label: '事业单位' }
+    ];
+
+    function getCategory(j) {
+      const tags = String(j.tags || '');
+      if (/选调生|公务员/.test(tags)) return { key: 'civil', label: '公务员/选调', cls: 'pill-blue' };
+      if (/高校|科研/.test(tags)) return { key: 'college', label: '高校/高职', cls: 'pill-purple' };
+      if (/教师|辅导员/.test(tags)) return { key: 'teacher', label: '中小学教师', cls: 'pill-pink' };
+      if (/医院|卫生/.test(tags)) return { key: 'medical', label: '医疗/医院', cls: 'pill-green' };
+      if (/央企|国企/.test(tags)) return { key: 'soe', label: '央企国企', cls: 'pill-orange' };
+      if (/人才引进|高层次/.test(tags)) return { key: 'talent', label: '人才引进', cls: 'pill-teal' };
+      if (/公益性岗位|基层岗位|编外/.test(tags)) return { key: 'basic', label: '基层/编外', cls: 'pill-yellow' };
+      return { key: 'public', label: '事业单位', cls: 'pill-blue' };
+    }
+
+    const PROVINCES = ['北京', '天津', '上海', '重庆', '新疆', '西藏', '内蒙古', '广西', '宁夏', '青海',
+      '甘肃', '陕西', '云南', '贵州', '四川', '海南', '广东', '福建', '浙江', '江苏', '山东', '安徽',
+      '江西', '湖北', '湖南', '河南', '河北', '山西', '辽宁', '吉林', '黑龙江'];
+
+    function getProvince(region) {
+      const r = String(region || '');
+      for (let i = 0; i < PROVINCES.length; i++) {
+        if (r.indexOf(PROVINCES[i]) >= 0) return PROVINCES[i];
+      }
+      return r.slice(0, 2) || '—';
+    }
+
+    function getEduShort(education) {
+      const e = String(education || '');
+      if (/博士/.test(e)) return '博士起';
+      if (/硕士|研究生/.test(e)) return '硕士起';
+      if (/本科/.test(e)) return '本科起';
+      if (/大专|专科/.test(e)) return '大专起';
+      if (/高中|中职|中专/.test(e)) return '高中起';
+      return '详见公告';
+    }
+
+    function getEmployment(j) {
+      const tags = String(j.tags || '');
+      if (/选调生|公务员/.test(tags)) return { label: '公务员', cls: 'pill-blue' };
+      if (/编制/.test(tags) && !/非编制/.test(tags)) return { label: '正式编', cls: 'pill-green' };
+      if (/人才引进/.test(tags)) return { label: '人才引进', cls: 'pill-teal' };
+      if (/编外|公益性岗位|基层岗位/.test(tags)) return { label: '非编制', cls: 'pill-gray' };
+      return { label: '详见公告', cls: 'pill-gray' };
+    }
+
+    let quickCat = '';
+    let quickType = '';
+    let hidePast = false;
+
+    function toast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+    }
+
+    /* ================= 筛选选项 ================= */
+    const filterEls = {
+      keyword: document.getElementById('fKeyword'),
+      region: document.getElementById('fRegion'),
+      education: document.getElementById('fEducation'),
+      status: document.getElementById('fStatus'),
+      tag: document.getElementById('fTag'),
+      due: document.getElementById('fDue'),
+      sort: document.getElementById('fSort')
+    };
+
+    function uniqueValues(field) {
+      const set = new Set();
+      jobs.forEach(function (j) {
+        const value = String(j[field] || '').trim();
+        if (value) set.add(value);
+      });
+      return Array.from(set).sort();
+    }
+
+    function fillSelect(select, values, placeholder) {
+      const current = select.value;
+      select.innerHTML = '<option value="">' + esc(placeholder) + '</option>' +
+        values.map(function (v) {
+          return '<option value="' + esc(v) + '">' + esc(v) + '</option>';
+        }).join('');
+      select.value = values.indexOf(current) >= 0 ? current : '';
+    }
+
+    function refreshFilterOptions() {
+      fillSelect(filterEls.region, uniqueValues('region'), '全部地区');
+      fillSelect(filterEls.education, uniqueValues('education'), '全部学历');
+      fillSelect(filterEls.status, STATUS_OPTIONS, '全部状态');
+      const tagSet = new Set();
+      jobs.forEach(function (j) {
+        String(j.tags || '').split(/[,，]/).forEach(function (t) {
+          t = t.trim();
+          if (t) tagSet.add(t);
+        });
+      });
+      fillSelect(filterEls.tag, Array.from(tagSet).sort(), '全部标签');
+    }
+
+    /* ================= 渲染 ================= */
+    const tbody = document.getElementById('tbody');
+    const statsEl = document.getElementById('stats');
+
+    function getFiltered() {
+      const kw = filterEls.keyword.value.trim().toLowerCase();
+      const region = filterEls.region.value;
+      const education = filterEls.education.value;
+      const status = filterEls.status.value;
+      const tag = filterEls.tag.value;
+      const due = filterEls.due.value;
+      const sort = filterEls.sort.value;
+
+      const list = jobs.filter(function (j) {
+        if (quickCat && getCategory(j).key !== quickCat) return false;
+        if (quickType === '正式编' && getEmployment(j).label !== '正式编') return false;
+        if (quickType === '人才引进' && getEmployment(j).label !== '人才引进') return false;
+        if (hidePast) {
+          const d0 = daysUntil(j.deadline);
+          if (d0 !== null && d0 < 0) return false;
+        }
+        if (kw) {
+          const haystack = [j.unit, j.title, j.position, j.note, j.tags].join(' ').toLowerCase();
+          if (haystack.indexOf(kw) === -1) return false;
+        }
+        if (region && String(j.region || '') !== region) return false;
+        if (education && String(j.education || '') !== education) return false;
+        if (status && String(j.status || '') !== status) return false;
+        if (tag) {
+          const tags = String(j.tags || '').split(/[,，]/).map(function (t) { return t.trim(); });
+          if (tags.indexOf(tag) === -1) return false;
+        }
+        const days = daysUntil(j.deadline);
+        if (due === '7' && (days === null || days < 0 || days > 7)) return false;
+        if (due === '30' && (days === null || days < 0 || days > 30)) return false;
+        if (due === 'past' && (days === null || days >= 0)) return false;
+        return true;
+      });
+
+      list.sort(function (a, b) {
+        if (sort === 'newest') return (b.createdAt || 0) - (a.createdAt || 0);
+        const da = a.deadline ? new Date(a.deadline).getTime() : Infinity;
+        const db = b.deadline ? new Date(b.deadline).getTime() : Infinity;
+        return sort === 'dueDesc' ? db - da : da - db;
+      });
+      return list;
+    }
+
+    function dueHtml(dateStr) {
+      if (!dateStr) return '<span class="muted">未填写</span>';
+      const days = daysUntil(dateStr);
+      if (days === null) return esc(dateStr);
+      if (days < 0) return '<span class="due-past">' + esc(dateStr) + ' · 已截止</span>';
+      if (days <= 7) return '<span class="due-soon">' + esc(dateStr) + ' · ' + days + '天内</span>';
+      return '<span class="due-ok">' + esc(dateStr) + '</span>';
+    }
+
+    function render() {
+      const list = getFiltered();
+
+      const catBar = document.getElementById('categoryBar');
+      if (catBar) {
+        catBar.innerHTML = CATEGORIES.map(function (c) {
+          const n = jobs.filter(function (j) { return getCategory(j).key === c.key; }).length;
+          return '<button class="cat-card ' + c.key + (quickCat === c.key ? ' active' : '') +
+            '" data-cat="' + c.key + '"><div class="num">' + n + '</div><div class="label">' + c.label + '</div></button>';
+        }).join('');
+      }
+      document.querySelectorAll('#quickBar .quick-btn').forEach(function (btn) {
+        const q = btn.dataset.quick;
+        const active = (q === '正式编' || q === '人才引进')
+          ? quickType === q
+          : (q === '隐藏已截止' ? hidePast : (q === '即将截止' ? filterEls.due.value === '7' : false));
+        btn.classList.toggle('active', active);
+      });
+
+      const pending = jobs.filter(function (j) { return j.status === '待核对'; }).length;
+      const applied = jobs.filter(function (j) { return j.status === '已报名'; }).length;
+      const soon = jobs.filter(function (j) {
+        const d = daysUntil(j.deadline);
+        return d !== null && d >= 0 && d <= 7;
+      }).length;
+      statsEl.innerHTML =
+        '<span class="stat-pill">共登记 <b>' + jobs.length + '</b> 条</span>' +
+        '<span class="stat-pill">当前筛选 <b>' + list.length + '</b> 条</span>' +
+        '<span class="stat-pill">待核对 <b>' + pending + '</b></span>' +
+        '<span class="stat-pill">已报名 <b>' + applied + '</b></span>' +
+        '<span class="stat-pill' + (soon ? ' alert' : '') + '">7天内截止 <b>' + soon + '</b></span>';
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="9"><div class="empty"><div>🔍</div>' +
+          (jobs.length ? '没有符合条件的公告，试试放宽筛选条件' : '暂无公告数据') +
+          '</div></td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(function (j) {
+        const link = safeUrl(j.url);
+        const titleHtml = link
+          ? '<a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" title="点击回原公告核对">' + esc(j.title) + ' ↗</a>'
+          : '<span class="no-link">' + esc(j.title) + '</span>';
+        const unitHtml = '<div class="unit">' + esc(j.unit) + '</div>';
+        const cat = getCategory(j);
+        const emp = getEmployment(j);
+        const province = getProvince(j.region);
+        const eduShort = getEduShort(j.education);
+        const statusClass = 'status status-' + esc(j.status || '待核对');
+
+        return '<tr>' +
+          '<td><span class="pill ' + cat.cls + '">' + cat.label + '</span></td>' +
+          '<td class="title-cell">' + titleHtml + unitHtml + '</td>' +
+          '<td class="nowrap">' + (esc(j.count) || '<span class="muted">-</span>') + '</td>' +
+          '<td class="nowrap">' + dueHtml(j.deadline) + '</td>' +
+          '<td><span class="pill pill-teal">' + esc(province) + '</span></td>' +
+          '<td class="nowrap">' + (esc(j.region) || '<span class="muted">-</span>') + '</td>' +
+          '<td><span class="pill pill-yellow">' + eduShort + '</span></td>' +
+          '<td><span class="pill ' + emp.cls + '">' + emp.label + '</span></td>' +
+          '<td><span class="' + statusClass + '" data-action="cycle" data-id="' + esc(j.id) + '" title="点击切换状态">' + esc(j.status || '待核对') + '</span></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    /* ================= 状态标记 ================= */
+    tbody.addEventListener('click', function (e) {
+      const target = e.target.closest('[data-action="cycle"]');
+      if (!target) return;
+      const index = jobs.findIndex(function (j) { return j.id === target.dataset.id; });
+      if (index < 0) return;
+      const current = STATUS_OPTIONS.indexOf(jobs[index].status || '待核对');
+      jobs[index].status = STATUS_OPTIONS[(current + 1) % STATUS_OPTIONS.length];
+      userState[jobs[index].id] = jobs[index].status;
+      saveUserState();
+      render();
+    });
+
+    /* ================= 筛选事件 ================= */
+    Object.keys(filterEls).forEach(function (key) {
+      const el = filterEls[key];
+      el.addEventListener(key === 'keyword' ? 'input' : 'change', render);
+    });
+
+    function resetAllFilters() {
+      Object.keys(filterEls).forEach(function (key) { filterEls[key].value = ''; });
+      filterEls.sort.value = 'dueAsc';
+      quickCat = '';
+      quickType = '';
+      hidePast = false;
+    }
+
+    document.getElementById('resetFilterBtn').addEventListener('click', function () {
+      resetAllFilters();
+      render();
+    });
+
+    document.getElementById('categoryBar').addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      quickCat = quickCat === btn.dataset.cat ? '' : btn.dataset.cat;
+      render();
+    });
+
+    document.getElementById('quickBar').addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-quick]');
+      if (!btn) return;
+      const q = btn.dataset.quick;
+      if (q === '普通') {
+        quickCat = ''; quickType = ''; hidePast = false; filterEls.due.value = '';
+      } else if (q === '正式编' || q === '人才引进') {
+        quickType = quickType === q ? '' : q;
+      } else if (q === '即将截止') {
+        filterEls.due.value = filterEls.due.value === '7' ? '' : '7';
+      } else if (q === '隐藏已截止') {
+        hidePast = !hidePast;
+      } else if (q === '清空筛选') {
+        resetAllFilters();
+      }
+      render();
+    });
+
+    /* ================= 备份 ================= */
+    document.getElementById('exportBtn').addEventListener('click', function () {
+      const blob = new Blob([JSON.stringify(jobs, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '招聘公告汇总_' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast('已导出 ' + jobs.length + ' 条记录');
+    });
+
+    /* ================= 初始化 ================= */
+    document.getElementById('updatedAt').textContent = DATA_UPDATED_AT;
+    refreshFilterOptions();
+    render();
+  </script>
+</body>
+</html>
